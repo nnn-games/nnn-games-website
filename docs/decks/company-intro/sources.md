@@ -1,8 +1,8 @@
 # 신규 회사 소개 제작 출처
 
 제작일: 2026-10-01  
-지표 기준: 2026.10.20 11:59 KST (`2026-10-20T02:59:46.223Z`)  
-덱: `decks/company-intro/` · 본편 14장 + 부록 4장 · KO/EN/JA · active
+지표 기준: 2026.11.12 17:09 KST (`2026-11-12T08:09:48.399Z`)
+덱: `decks/company-intro/` · 총 12장, 부록 없음 · KO/EN/JA · active
 
 ## 지표 스냅샷
 
@@ -13,20 +13,19 @@
 | 지표 | 고정 값 | 집계·표기 |
 | --- | ---: | --- |
 | 운영 게임 | 6 | `summary.hero.projectCount`, active 집계 대상 |
-| 게임 누적 방문 | 14,147,125 | `summary.hero.totalVisits`, 재방문 포함. 본편 `14.1M+` |
-| 커뮤니티 가입 합계 | 215,053 | `totals.heroSubscriberCount`, 7개 그룹 합계·중복 포함. 본편 `215K+` |
-| NNN UGC 가입 수 | 90,270 | 그룹 ID `34453707`, IP 전략 참고 카드 |
+| 게임 누적 방문 | 14,279,388 | `summary.hero.totalVisits`, 재방문 포함. 본편 `14.2M+` |
+| 커뮤니티 가입 합계 | 220,789 | `totals.heroSubscriberCount`, 7개 그룹 합계·중복 포함. 본편 `220K+` |
 
-본편의 축약 수치는 내림 표기합니다. A2에는 정확한 방문·즐겨찾기와 좋아요 비율(정수 %로 반올림)을 기록합니다. 현재 접속자·Peak CCU·리텐션·매출은 이 덱의 성과 지표에 포함하지 않습니다.
+본편의 축약 수치는 내림 표기합니다. 정확한 방문·즐겨찾기와 좋아요 비율은 아래 출처 표에 보관합니다. 상세지표 부록은 제거했습니다. 현재 접속자·Peak CCU·리텐션·매출은 이 덱의 성과 지표에 포함하지 않습니다.
 
 | 운영 게임 | 출시 월 | 누적 방문 | 즐겨찾기 | 좋아요 |
 | --- | --- | ---: | ---: | ---: |
-| Tower Flood Race | 2026-01 | 11,435,566 | 527,223 | 61% |
-| Tomato Splatter Simulator | 2026-04 | 1,288,605 | 12,647 | 76% |
-| [Free UGC] AFK or arcade game | 2026-05 | 847,607 | 8,784 | 97% |
-| 🎁 FREE UGC RNG | 2026-05 | 372,688 | 6,078 | 83% |
-| Korean Spa | 2025-12 | 145,395 | 749 | 87% |
-| Fruit Battles | 2026-04 | 57,264 | 249 | 56% |
+| Tower Flood Race | 2026-01 | 11,482,198 | 528,641 | 61% |
+| Tomato Splatter Simulator | 2026-04 | 1,325,451 | 12,777 | 76% |
+| [Free UGC] AFK or arcade game | 2026-05 | 868,446 | 8,856 | 97% |
+| 🎁 FREE UGC RNG | 2026-05 | 399,925 | 6,599 | 83% |
+| Korean Spa | 2025-12 | 146,025 | 756 | 87% |
+| Fruit Battles | 2026-04 | 57,343 | 249 | 56% |
 
 출시 월은 프로젝트 메타이며 수집 날짜와 구분합니다. 개발 프로젝트는 게임 4종(Enchant a Weapon, ASMR UGC Town, Hunt a slime, Tomato Splatter), NNN UGC는 별도 UGC 제작 프로젝트로 소개합니다. 등록된 출시 예정 월은 보장된 일정으로 표현하지 않습니다. Hunt a slime·Tomato Splatter 이미지는 개발 콘셉트로 표시합니다.
 
@@ -43,15 +42,9 @@
 | 07 라이브 운영 | nnn liveops의 Top 100 Challenge·Golden Ducky. 과거 이벤트 사례로 표기, 당시 숫자·현재 상시 운영 주장 제외 |
 | 08 보유기술 | company tech의 UGC 지급·이벤트·크로스 프로모션 시스템 화면과 기능. 무인 운영·절감률 주장 제외 |
 | 09 개발현황 | `shared/data/projects.json`, 각 프로젝트 상세와 `docs/projects/`의 현재 기획. 옛 계획 목록을 현행 4종으로 교체 |
-| 10 팀소개 | nnn people의 ONESHOT/JEFF/PAPASLIME 아바타·이름·JEFF 강조·Claude/ChatGPT 배경 구성. 기존 경력·포트폴리오 카드는 사용자 요청으로 폐기, 리드 문구는 전체 서브타이틀 제거 기준에 따라 발표 메모로 이동 |
-| 11 협업사례 | 공통 global의 JR EAST × NAVER Z Get Train, 야마노테선·JRE WALLET 연동 설명. ZEPETO와 기존 기재 기간 2024.09–2025.12 명시 |
-| 12 협업사례 · ICONIX | 2026-10-20 사용자 제공: IConix, Pororo IP 활용 커뮤니티 구축·POC 제작. 회사 표기는 ICONIX로 통일. 지정 Roblox 프로젝트의 README·썸네일·로딩 배경·아이콘과 ICONIX 공식 로고·뽀로로 작품 이미지를 사용. 기간·성과·추가 업무는 인용하지 않음 |
-| 13 IP 전략 | company kungya-entry/community/expansion의 접근법을 일반 브랜드/IP 제안 흐름으로 재작성. NNN UGC 현재 가입 수를 별도 참고 지표로 제시 |
-| 14 협업문의 | 공통 closing의 제공 역량. 대표 이메일은 기존 덱, 일반 문의·주소는 현행 홈페이지 기준 |
-| A1 회사연혁 | 공통 history의 MOBILE·IFLAND·ZEPETO 경험. Roblox 시작 연도 차이는 단정하지 않고 현재 운영으로 표시 |
-| A2 상세지표 | 이번 공식 갱신의 동일 기준일·대상·정의·정확한 숫자 |
-| A3 추가사례 | Korean Spa·Fruit Battles 현재 상세와 공통 ugcworks 제작물 9~12 |
-| A4 IP 제안 | company expansion 이미지를 브랜드 노출·콘텐츠·이벤트의 일반 접근법 예시로 재사용. 특정 IP 협업 확정안 아님 |
+| 10 협업사례 | 공통 global의 JR EAST × NAVER Z Get Train, 야마노테선·JRE WALLET 연동 설명. ZEPETO와 기존 기재 기간 2024.09–2025.12 명시 |
+| 11 협업사례 · ICONIX | 2026-10-20 사용자 제공: IConix, Pororo IP 활용 커뮤니티 구축·POC 제작. 회사 표기는 ICONIX로 통일. 지정 Roblox 프로젝트의 README·썸네일·로딩 배경·아이콘과 ICONIX 공식 로고·뽀로로 작품 이미지를 사용. 기간·성과·추가 업무는 인용하지 않음 |
+| 12 협업문의 | 공통 closing의 제공 역량. 대표 이메일은 기존 덱, 일반 문의·주소는 현행 홈페이지 기준 |
 
 [두 덱 비교 검토](comparison.md)는 검토 시점(2026-09-30)의 값과 불일치를 기록한 문서로 보존합니다. 과거 2.2K/164 Peak CCU, Get Train 2.5M 방문/600K Peak WAU, 1개월 커뮤니티 53,337명은 별도 측정 근거가 없어 신규 덱 성과 숫자로 인용하지 않습니다.
 
@@ -116,4 +109,4 @@
 
 ## 수정·검증 위치
 
-슬라이드 ID와 마크업 순서는 `index.html`·`DECK_SLIDES`에서 일치하며 마지막 4장은 `appendix: true`입니다. 텍스트는 `DECK_I18N`의 217개 키를 KO/EN/JA로 작성했습니다. 팀소개의 `people_avatar_alt`는 nnn 원문을 그대로 사용합니다. 아바타·배경 장식은 기존 `company-renderers.js`의 avatars 렌더러를 사용하며 역할 라벨과 people_badge는 nnn 원본 화면과 동일하게 표시하지 않습니다. 전체 18장의 서브타이틀 18개 문구 키와 회사연혁의 중복 도입 문구는 실행 마크업에서 제거하고 [발표 메모](speaker-notes.md)에 보관했습니다. 언어 전환·키보드 이동·해시 딥링크·전체화면·부록은 공통 런타임을 사용합니다.
+슬라이드 ID와 마크업 순서는 `index.html`·`DECK_SLIDES`에서 일치하며 총 12장입니다. KO/EN/JA의 삭제 슬라이드 전용 문구를 함께 제거했습니다. 마지막은 협업문의이며 부록이 없습니다. 공통 런타임의 언어 전환·키보드 이동·해시 딥링크·전체화면을 유지합니다. 과거 제작 자산과 발표 메모는 이력으로 보관합니다.
