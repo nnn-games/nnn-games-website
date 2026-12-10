@@ -14,7 +14,7 @@
     "image": "assets/www-enchant-a-weapon/eaw-preview.jpg",
     "detailPage": "enchanted-weapon.html",
     "category": "roblox",
-    "launchDate": "2026-10",
+    "launchDate": "2026-12",
     "platform": "Roblox",
     "client": "Internal Project",
     "technologies": [
@@ -22,10 +22,10 @@
       "Luau"
     ],
     "links": {
-      "play": "",
+      "play": "https://www.roblox.com/games/102423613253522/Enchant-a-Weapon",
       "trailer": "",
       "article": "",
-      "group": "",
+      "group": "https://www.roblox.com/communities/916094546/NNN-Weapon-Master#!/about",
       "showcase": ""
     }
   },
@@ -70,21 +70,41 @@
         "ja": "プラットフォーム: Roblox"
       },
       "status": {
-        "ko": "개발 중 · 2026년 10월 출시 예정",
-        "en": "In development · Expected October 2026",
-        "ja": "開発中・2026年10月公開予定"
+        "ko": "2026년 12월 출시 운영 중",
+        "en": "Live since December 2026",
+        "ja": "2026年12月リリース・運営中"
       }
     },
+    "ctaButtons": [
+      {
+        "type": "play",
+        "style": "primary",
+        "text": {
+          "ko": "Roblox에서 플레이",
+          "en": "Play on Roblox",
+          "ja": "Robloxでプレイ"
+        }
+      },
+      {
+        "type": "group",
+        "style": "ghost",
+        "text": {
+          "ko": "커뮤니티 방문",
+          "en": "Visit Community",
+          "ja": "コミュニティを見る"
+        }
+      }
+    ],
     "snapshot": {
       "launch": {
-        "ko": "2026년 10월 출시 예정",
-        "en": "Expected October 2026",
-        "ja": "2026年10月公開予定"
+        "ko": "2026년 12월",
+        "en": "December 2026",
+        "ja": "2026年12月"
       },
       "status": {
-        "ko": "개발 중",
-        "en": "In development",
-        "ja": "開発中"
+        "ko": "라이브 운영",
+        "en": "Live operation",
+        "ja": "ライブ運営"
       },
       "client": {
         "ko": "자체 개발",
@@ -106,7 +126,6 @@
         "ja": "魔法陣に浮かぶ剣と巻物を持つキャラクター"
       }
     },
-    "mode": "standard",
     "overview": [
       {
         "ko": "트리플엔게임즈의 첫 번째 RPG 프로젝트. 다양한 무기를 제작하고 강화하며 Roblox 최고의 무기 장인으로 성장하는 게임입니다.",
@@ -149,6 +168,24 @@
           "ko": "물약과 도구를 활용해 더 많은 무기를 제작하고 강화하며, 최고의 무기 장인으로 성장합니다.",
           "en": "Use potions and tools to craft and enhance more weapons as you grow into a master weaponsmith.",
           "ja": "ポーションや道具を活用してより多くの武器を製作・強化し、最高の武器職人へと成長します。"
+        }
+      }
+    ],
+    "links": [
+      {
+        "type": "play",
+        "text": {
+          "ko": "Enchant a Weapon 플레이하기",
+          "en": "Play Enchant a Weapon",
+          "ja": "Enchant a Weaponをプレイ"
+        }
+      },
+      {
+        "type": "group",
+        "text": {
+          "ko": "NNN Weapon Master 커뮤니티",
+          "en": "NNN Weapon Master community",
+          "ja": "NNN Weapon Master コミュニティ"
         }
       }
     ],

@@ -620,3 +620,11 @@
 - `scripts/lib/project-content.js`가 `dist/` 빌드 시 소스 경로를 기존 도메인 배포 경로(`../slides/shared/`, `../assets/`, `../images/`)로 자동 변환하도록 확장해 기존 배포 URL을 100% 유지. `decks/shared/deck.js`의 `history.replaceState`에 `file://` 예외 대비 `try/catch` 보강.
 - `scripts/check-links.js`·`scripts/check-i18n.js`·`scripts/check-data.js`·`deck-policy.test.js`·`agent-harness.test.js`·`decks/README.md`를 새 로컬 열람·동기화 검증 규칙에 맞게 갱신.
 - 검증: `npm run check`(링크 643건·덱 로컬 소스 5개 포함), `npm run agent:test`(4/4), Playwright Chromium `file://` 직접 열람 5종 전체(이미지 194개 누락 0건·슬라이드 이동·언어 전환 통과), 활성 덱 3종(`/jumpstart/`, `/company-intro/`, `/nnn-dev-2611/`) smoke 24조합 통과(실패·경고 0건) 및 대표 PNG 직접 확인. 증거: `exports/agent/2026-12-02T17-13-07-649Z-26479/report.json`.
+
+
+### 2026-12-11 — Enchant a Weapon 운영 중 전환 및 히어로 집계 포함
+
+- 사용자 요청으로 `enchanted-weapon`을 development → active로 전환. `shared/data/projects.json`에 placeId `102423613253522`, universeId `10774525426`, `reporting.collectMetrics`·`includeInHeroProjectCount`·`includeInHeroVisitTotal`을 `true`로 설정. 상단 고정(`pinned`, `order: 10`)과 홈 노출은 유지.
+- `shared/assets/www-enchant-a-weapon/content.json`: 출시 월 2026-10 → 2026-12, 플레이 링크와 NNN Weapon Master 커뮤니티(916094546) 링크 추가, 히어로·스냅샷 상태를 KO/EN/JA 운영 문구로 교체, 플레이·커뮤니티 CTA와 관련 링크 추가, 상태로 레이아웃을 정하도록 `mode` 제거. 커뮤니티는 이미 구독자 합계에 포함되어 있음.
+- Roblox 공식 API로 2026-12-11 01:13 KST 지표 갱신(`npm run update:metrics`): Enchant a Weapon은 방문 1,593·플레이 중 5·즐겨찾기 33·좋아요 55.6%. 히어로는 운영 프로젝트 6 → 7, 누적 방문 14,404,588(12-10 수집) → 14,410,065, 커뮤니티 가입 합계 227,052 → 227,238.
+- 검증: `npm run check` 통과(링크 643건, 데이터·i18n 경고 0건, 테스트 5/5). `/`, `/projects-roblox.html`, `/enchanted-weapon.html` KO/EN/JA × 1280·390·320px smoke 27조합 통과(실패·경고 0건), 홈 히어로·카드·상세 PNG 직접 확인. 증거: `exports/agent/2026-12-10T16-09-12-952Z-28680/report.json`.
