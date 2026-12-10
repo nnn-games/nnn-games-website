@@ -27,7 +27,15 @@ decks/shared/           # served at /slides/shared/ (see scripts/build.js)
   company-renderers.js  # renderers used by company/ and nnn/ (avatars, eras, awards, ugcworks); load after slides.js, before deck.js
 ```
 
-Script order in a deck page: `slides.js` → (optional renderers) → `../slides/shared/deck.js`.
+Script order in a deck page: `slides.js` → (optional renderers) → `../shared/deck.js`.
+
+### 로컬 직접 열람 (`file://`) 및 배포 경로 매핑
+
+모든 덱 소스(`decks/<slug>/index.html`)는 로컬 서버 없이 브라우저에서 직접(`file://`) 열어도 이미지·스타일·스크립트·언어 전환이 그대로 동작하도록 저장소 기준 상대 경로를 사용합니다.
+
+- 공용 런타임: `../shared/deck.css`, `../shared/deck.js`, `../shared/company-renderers.js` (빌드 시 `../slides/shared/...`로 자동 변환)
+- 공용 자산·이미지: `../../shared/assets/...`, `../../shared/images/...` (빌드 시 `../assets/...`, `../images/...`로 자동 변환)
+- 프로젝트 JSON 연동: `shared/assets/www-*/content.json`의 발표 이미지(`data-project-image`)와 문구(`/* @project-i18n:start */ ... /* @project-i18n:end */`)를 수정한 뒤 `npm run sync:decks`로 덱 소스에 동기화합니다. `npm run check`가 로컬 링크와 동기화 상태를 함께 검증합니다.
 
 Deck PDFs and slide images are not committed. Generate them with `npm run export:deck` or the `Export decks` workflow (artifact).
 

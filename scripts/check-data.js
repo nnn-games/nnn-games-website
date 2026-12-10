@@ -254,7 +254,7 @@ if (communities && groupConfig) {
 console.log('[decks/decks.json]');
 const DECK_STATUSES = ['active', 'draft', 'archived'];
 const DECK_AUDIENCES = ['partner', 'publisher', 'investor', 'internal', 'public'];
-const DECK_RUNTIMES = { shared: '../slides/shared/deck.js', local: 'deck.js' };
+const DECK_RUNTIMES = { shared: '../shared/deck.js', local: 'deck.js' };
 const registry = readJson('decks/decks.json');
 if (registry) {
   const decks = Array.isArray(registry.decks) ? registry.decks : [];

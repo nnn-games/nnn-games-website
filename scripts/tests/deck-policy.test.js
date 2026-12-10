@@ -28,7 +28,10 @@ test('프로젝트 JSON 수정이 카드·SEO·상세·발표에 반영되고 �
   const catalog = { ...content, id: 'catalog-example', catalogOnly: true, catalogStatus: 'archived', presentations: {} };
   write('shared/assets/www-catalog-example/content.json', JSON.stringify(catalog));
   write('decks/decks.json', JSON.stringify({ decks: [{ slug: 'company-intro', status: 'active' }] }));
-  write('decks/company-intro/index.html', '<html><head></head><body><img src="{{project:hunt-a-slime:image}}" alt="초기 이미지" data-deck-key-alt="alt_hunt-a-slime"><p data-deck-key="desc_hunt-a-slime">초기 설명</p></body></html>');
+  write(
+    'decks/company-intro/index.html',
+    '<html><head><link rel="icon" href="../../shared/images/nnn-logo.png"><link rel="stylesheet" href="../shared/deck.css"></head><body><img src="../../shared/assets/www-hunt-a-slime/hunt-a-slime-preview.webp" data-project-image="hunt-a-slime" alt="초기 이미지" data-deck-key-alt="alt_hunt-a-slime"><img src="../../shared/assets/www-hunt-a-slime/icon-slash.webp" alt="공유 자산"><p data-deck-key="desc_hunt-a-slime">초기 설명</p><script src="../shared/deck.js"></script></body></html>'
+  );
   write('decks/company-intro/slides.js', 'window.DECK_I18N = {ko:{}, en:{}, ja:{}};');
   const build = () => {
     const result = spawnSync(process.execPath, [path.join(root, 'scripts/build.js')], { cwd: root, encoding: 'utf8' });
@@ -58,7 +61,12 @@ test('프로젝트 JSON 수정이 카드·SEO·상세·발표에 반영되고 �
   assert.equal(json('dist/' + operational.contentFile).detail.overview[0].en, 'Updated overview');
   const html = fs.readFileSync(path.join(root, 'dist/company-intro/index.html'), 'utf8');
   assert.match(html, /수정한 발표 설명/);
-  assert.match(html, /\.\.\/assets\/www-hunt-a-slime\/updated-preview\.webp/);
+  assert.match(html, /src="\.\.\/assets\/www-hunt-a-slime\/updated-preview\.webp"/);
+  assert.match(html, /href="\.\.\/images\/nnn-logo\.png"/);
+  assert.match(html, /href="\.\.\/slides\/shared\/deck\.css"/);
+  assert.match(html, /src="\.\.\/slides\/shared\/deck\.js"/);
+  assert.match(html, /src="\.\.\/assets\/www-hunt-a-slime\/icon-slash\.webp"/);
+  assert.doesNotMatch(html, /\.\.\/\.\.\/shared\//);
   const sandbox = { window: {} };
   require('node:vm').runInNewContext(fs.readFileSync(path.join(root, 'dist/company-intro/slides.js'), 'utf8'), sandbox);
   assert.equal(sandbox.window.DECK_I18N.en['alt_hunt-a-slime'], 'Updated slide image');

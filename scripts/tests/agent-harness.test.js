@@ -40,7 +40,7 @@ test('덱 생성은 draft로 등록하고 마크업·데이터·언어를 일치
   const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
   const html = read('decks/fresh-deck/index.html');
   assert.match(html, /제품 &lt;소개&gt; &amp; 제안/);
-  assert.match(html, /src="\.\.\/slides\/shared\/deck.js"/);
+  assert.match(html, /src="\.\.\/shared\/deck\.js"/);
   assert.ok(fs.existsSync(path.join(root, 'docs/decks/fresh-deck/README.md')));
   const entry = JSON.parse(read('decks/decks.json')).decks[0];
   assert.equal(entry.status, 'draft');

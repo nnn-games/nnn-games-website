@@ -133,6 +133,41 @@ for (const rel of assetJsonFiles) {
   checkRefs(rel, refs, DIST);
 }
 
+// 덱 소스(decks/<slug>/)도 로컬 서버 없이 file:// 로 바로 열 수 있는지 검사한다.
+const deckRegistryPath = path.join(ROOT, 'decks', 'decks.json');
+if (fs.existsSync(deckRegistryPath)) {
+  const deckRegistry = JSON.parse(fs.readFileSync(deckRegistryPath, 'utf8'));
+  const decks = (deckRegistry.decks || []).filter((deck) => deck && typeof deck.slug === 'string');
+  for (const deck of decks) {
+    const deckDir = path.join(ROOT, 'decks', deck.slug);
+    const htmlPath = path.join(deckDir, 'index.html');
+    if (fs.existsSync(htmlPath)) {
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      if (/\{\{project:[a-z0-9-]+:image\}\}/.test(html)) {
+        fail(`decks/${deck.slug}/index.html: 미치환 {{project:...:image}} 마커가 남아 있습니다 (npm run sync:decks 실행).`);
+      }
+      const refs = [];
+      for (const match of html.matchAll(/\b(?:href|src|poster)="([^"]+)"/g)) refs.push(match[1]);
+      for (const ref of refs) {
+        if (isExternal(ref)) continue;
+        checked += 1;
+        if (!exists(deckDir, ref)) fail(`decks/${deck.slug}/index.html: '${ref}' 로컬 파일이 없습니다.`);
+      }
+    }
+    const cssPath = path.join(deckDir, 'deck.css');
+    if (fs.existsSync(cssPath)) {
+      const css = fs.readFileSync(cssPath, 'utf8');
+      const refs = [...css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map((m) => m[1]).filter((v) => !v.startsWith('data:'));
+      for (const ref of refs) {
+        if (isExternal(ref)) continue;
+        checked += 1;
+        if (!exists(deckDir, ref)) fail(`decks/${deck.slug}/deck.css: '${ref}' 로컬 파일이 없습니다.`);
+      }
+    }
+  }
+  console.log(`  덱 로컬 소스 ${decks.length}개`);
+}
+
 console.log('');
 if (errors > 0) {
   console.error(`check:links 실패 — 오류 ${errors}건 (검사 ${checked}건)`);

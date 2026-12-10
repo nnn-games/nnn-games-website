@@ -79,20 +79,35 @@ function deckTranslations(contents, slug) {
   return result;
 }
 
+const SYNC_BLOCK_RE = /\n?\/\* @project-i18n:start \*\/[\s\S]*?\/\* @project-i18n:end \*\/\s*$/;
+
+function stripSyncedDeckBlock(source) {
+  return source.replace(SYNC_BLOCK_RE, '').replace(/\s+$/, '\n');
+}
+
 function compileDeckScript(source, contents, slug) {
   const locales = deckTranslations(contents, slug);
-  if (!Object.keys(locales).length) return source;
+  if (!Object.keys(locales).length) return SYNC_BLOCK_RE.test(source) ? stripSyncedDeckBlock(source) : source;
+  const base = stripSyncedDeckBlock(source);
   const assignments = Object.entries(locales).map(([lang, dict]) =>
     `Object.assign(window.DECK_I18N[${JSON.stringify(lang)}], ${JSON.stringify(dict)});`
   );
-  return `${source}\n// 프로젝트 JSON에서 가져온 발표 문구\n${assignments.join('\n')}\n`;
+  return `${base}\n/* @project-i18n:start */\n// 프로젝트 JSON(shared/assets/www-*/content.json)에서 동기화된 발표 문구 (npm run sync:decks)\n${assignments.join('\n')}\n/* @project-i18n:end */\n`;
 }
 
 function escapeHtml(value) {
   return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function compileProjectHtml(source, contents, slug) {
+function rewriteDeckPathsForDist(html) {
+  return html
+    .replace(/(\b(?:href|src|poster)=")\.\.\/shared\//g, '$1../slides/shared/')
+    .replace(/(\b(?:href|src|poster)=")\.\.\/\.\.\/shared\/(assets|images)\//g, '$1../$2/');
+}
+
+function compileProjectHtml(source, contents, slug, options = {}) {
+  const mode = options.mode || 'dist';
+  const prefix = !slug ? '' : mode === 'source' ? '../../shared/' : '../';
   let html = source.replace(/<!-- @project-seo ([a-z0-9-]+) -->/g, (_match, id) => {
     const content = contents.get(id);
     if (!content) throw new Error(`${id}: SEO 콘텐츠가 없습니다.`);
@@ -115,10 +130,16 @@ function compileProjectHtml(source, contents, slug) {
       `<meta name="twitter:description" content="${ogDescription}">`,
       `<meta name="twitter:image" content="${image}">`].join('\n    ');
   });
+  html = html.replace(/<img\b[^>]*\bdata-project-image="([a-z0-9-]+)"[^>]*>/g, (match, id) => {
+    const content = contents.get(id);
+    if (!content) throw new Error(`${id}: 이미지 콘텐츠가 없습니다.`);
+    const nextSrc = escapeHtml(`${prefix}${content.project.image}`);
+    return /\bsrc="[^"]*"/.test(match) ? match.replace(/\bsrc="[^"]*"/, `src="${nextSrc}"`) : match;
+  });
   html = html.replace(/\{\{project:([a-z0-9-]+):image\}\}/g, (_match, id) => {
     const content = contents.get(id);
     if (!content) throw new Error(`${id}: 이미지 콘텐츠가 없습니다.`);
-    return escapeHtml(`${slug ? '../' : ''}${content.project.image}`);
+    return escapeHtml(`${prefix}${content.project.image}`);
   });
   const ko = deckTranslations(contents, slug).ko || {};
   // 초기 HTML과 이미지 alt도 JSON 문구에 맞춘다.
@@ -126,7 +147,8 @@ function compileProjectHtml(source, contents, slug) {
     (match, open, key, _text, close) => Object.hasOwn(ko, key) ? `${open}${escapeHtml(ko[key])}${close}` : match);
   html = html.replace(/<img\b[^>]*data-deck-key-alt="([^"]+)"[^>]*>/g,
     (match, key) => Object.hasOwn(ko, key) ? match.replace(/\balt="[^"]*"/, `alt="${escapeHtml(ko[key])}"`) : match);
+  if (slug && mode === 'dist') html = rewriteDeckPathsForDist(html);
   return html;
 }
 
-module.exports = { loadProjectContents, compileDeckScript, compileProjectHtml };
+module.exports = { loadProjectContents, deckTranslations, compileDeckScript, compileProjectHtml, stripSyncedDeckBlock, rewriteDeckPathsForDist };

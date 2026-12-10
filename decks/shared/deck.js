@@ -247,7 +247,11 @@
 
         var hash = '#/' + (index + 1);
         if (window.location.hash !== hash && !(index === 0 && !window.location.hash)) {
-            history.replaceState(null, '', window.location.pathname + window.location.search + hash);
+            try {
+                history.replaceState(null, '', window.location.pathname + window.location.search + hash);
+            } catch (e) {
+                window.location.hash = hash;
+            }
         }
     }
 

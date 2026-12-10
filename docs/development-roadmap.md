@@ -603,3 +603,20 @@
 - Roblox 공식 API로 2026-11-18 13:55 KST 지표 갱신: 게임 6종·커뮤니티 7개, 운영 게임 6개, 누적 방문 14,309,273 → 14,311,978, 커뮤니티 가입 합계 222,409 → 222,531. 수집 실패·방문 수 감소 없음.
 - 배포 범위는 신규 덱·최신 지표·관련 문서. 기존 회사 소개 12장 편집과 참고 원본은 별도 작업으로 보존하며 배포에 포함하지 않음.
 - 배포할 파일만 분리한 작업 경로에서 npm run check 통과. 홈페이지·신규 덱 KO/EN/JA × 1280·390·320px smoke 18조합 통과(실패·경고 0건), 대표 PC·모바일 PNG 직접 확인. active 운영 산출물·7장·noindex·사이트맵 제외 확인. 증거: exports/agent/2026-11-18T04-57-16-655Z-73669/report.json.
+
+
+### 2026-12-03 — Jumpstart 2026.12.3 진행현황 챕터 5장 추가
+
+- 기존 27장 뒤에 `2026.12.3` 진행현황 챕터 5장(28~32장)을 추가해 총 32장으로 확장: `progress-2026-12-03`(표지), `progress-2026-12-03-summary`(개발 계획·비교 타임라인), `progress-2026-12-03-stage-1`(Enchant a Weapon), `progress-2026-12-03-stage-2`(Hunt a Slime), `progress-2026-12-03-stage-3`(Tomato Splatter).
+- 리포팅 게임 3종과 2026.10.29 챕터의 기본 레이아웃·비교 타임라인·목록 간격 규칙을 유지하고, KO/EN 문구를 독립 키(`progress_2026_12_03_*`)로 분리. 상단 날짜는 `2026.12.3`이며 본문·목표 상태·출시 일정·진척도와 타임라인 기준일은 직전 2026.10.29 값을 복사한 후속 편집용 초안.
+- `decks/jumpstart/` 캐시 버전(`?v=20261203-1`)과 `#deckTotal`(32)을 갱신하고 `docs/decks/jumpstart/README.md`에 구성 및 후속 갱신 안내를 기록.
+- 검증: `npm run check` 통과(32장, KO/EN 각 383키, 경고 0건). `/jumpstart/` KO/EN × 1280·390·320px smoke 6조합 통과(실패·경고 0건). 28~32장 KO/EN 1280px 및 KO 320px PNG 직접 확인. 증거: `exports/agent/2026-12-02T14-33-16-712Z-3318/report.json`.
+
+
+### 2026-12-03 — 전체 덱 소스 로컬 `file://` 직접 열람 지원 및 배포 경로 자동 매핑
+
+- 전체 덱 5종(`jumpstart`, `company-intro`, `nnn-dev-2611`, `company`, `nnn`)과 신규 덱 템플릿(`.agents/skills/new-deck/assets/index.html`)의 공용 런타임·자산·이미지 경로를 저장소 기준 상대 경로(`../shared/`, `../../shared/assets/`, `../../shared/images/`)로 전환하고 `{{project:...:image}}` 마커를 `data-project-image` 속성 + 실제 상대 경로로 교체.
+- `scripts/sync-decks.js`(`npm run sync:decks`)를 추가해 `shared/assets/www-*/content.json`의 발표 이미지·초기 KO 문구와 `slides.js`의 `/* @project-i18n:start */ ... /* @project-i18n:end */` 번역 블록을 덱 소스에 동기화.
+- `scripts/lib/project-content.js`가 `dist/` 빌드 시 소스 경로를 기존 도메인 배포 경로(`../slides/shared/`, `../assets/`, `../images/`)로 자동 변환하도록 확장해 기존 배포 URL을 100% 유지. `decks/shared/deck.js`의 `history.replaceState`에 `file://` 예외 대비 `try/catch` 보강.
+- `scripts/check-links.js`·`scripts/check-i18n.js`·`scripts/check-data.js`·`deck-policy.test.js`·`agent-harness.test.js`·`decks/README.md`를 새 로컬 열람·동기화 검증 규칙에 맞게 갱신.
+- 검증: `npm run check`(링크 643건·덱 로컬 소스 5개 포함), `npm run agent:test`(4/4), Playwright Chromium `file://` 직접 열람 5종 전체(이미지 194개 누락 0건·슬라이드 이동·언어 전환 통과), 활성 덱 3종(`/jumpstart/`, `/company-intro/`, `/nnn-dev-2611/`) smoke 24조합 통과(실패·경고 0건) 및 대표 PNG 직접 확인. 증거: `exports/agent/2026-12-02T17-13-07-649Z-26479/report.json`.

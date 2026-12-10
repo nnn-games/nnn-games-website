@@ -32,7 +32,8 @@
     "agent:smoke": "node scripts/agent/smoke.js",
     "agent:test": "node --test scripts/tests/agent-harness.test.js",
     "agent:check": "npm run check && npm run agent:test && npm run agent:doctor && npm run agent:smoke",
-    "deck:new": "node scripts/agent/new-deck.js"
+    "deck:new": "node scripts/agent/new-deck.js",
+    "sync:decks": "node scripts/sync-decks.js"
   },
   "engines": {
     "node": ">=20"

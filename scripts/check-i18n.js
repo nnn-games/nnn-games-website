@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { loadProjectContents, compileDeckScript } = require('./lib/project-content');
+const { loadProjectContents, compileDeckScript, compileProjectHtml } = require('./lib/project-content');
 
 const ROOT = path.join(__dirname, '..');
 const SITE = 'site';
@@ -46,6 +46,8 @@ function read(relPath) {
   return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
 }
 
+const PROJECT_CONTENTS = loadProjectContents(ROOT).contents;
+
 // 브라우저 전용 스크립트를 최소한의 window 스텁으로 평가해 전역 객체를 꺼낸다.
 function evalBrowserScript(relPath, pick) {
   const noop = () => {};
@@ -66,7 +68,7 @@ function evalBrowserScript(relPath, pick) {
   sandbox.globalThis = sandbox;
   try {
     const slug = relPath.startsWith('decks/') ? relPath.split('/')[1] : null;
-    const source = slug ? compileDeckScript(read(relPath), loadProjectContents(ROOT).contents, slug) : read(relPath);
+    const source = slug ? compileDeckScript(read(relPath), PROJECT_CONTENTS, slug) : read(relPath);
     vm.runInNewContext(`${source}\n;globalThis.__picked = (${pick});`, sandbox, { filename: relPath });
   } catch (error) {
     fail(`${relPath} 평가 실패: ${error.message}`);
@@ -156,6 +158,10 @@ for (const deck of DECKS) {
     continue;
   }
   console.log(`[deck] ${slides}`);
+  const rawSlides = read(slides);
+  if (compileDeckScript(rawSlides, PROJECT_CONTENTS, deck.slug) !== rawSlides) {
+    fail(`${slides}: content.json 발표 문구와 동기화가 필요합니다 (npm run sync:decks 실행).`);
+  }
   // 덱은 ko 가 기준이며, 나머지 언어는 index.html 의 언어 버튼(data-lang)과 일치해야 한다.
   const deckI18n = evalBrowserScript(slides, 'window.DECK_I18N');
   const { keys: deckKeys, langs: deckLangs } = compareLangKeys(slides, deckI18n, ['ko']);
@@ -164,6 +170,9 @@ for (const deck of DECKS) {
   if (fs.existsSync(path.join(ROOT, index))) {
     const count = checkHtmlKeys(index, 'data-deck-key', deckKeys, slides);
     const html = read(index);
+    if (compileProjectHtml(html, PROJECT_CONTENTS, deck.slug, { mode: 'source' }) !== html) {
+      fail(`${index}: content.json 프로젝트 이미지·초기 문구와 동기화가 필요합니다 (npm run sync:decks 실행).`);
+    }
     const buttonLangs = [...new Set([...html.matchAll(/data-lang="([a-z]+)"/g)].map((m) => m[1]))].sort();
     if (buttonLangs.length && buttonLangs.join(',') !== deckLangs.slice().sort().join(',')) {
       fail(`${index}: 언어 버튼 [${buttonLangs.join(',')}] 과 DECK_I18N 언어 [${deckLangs.join(',')}] 이 다릅니다.`);
