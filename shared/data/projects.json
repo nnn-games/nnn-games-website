@@ -13,11 +13,11 @@
         "includeInHeroVisitTotal": true
       },
       "metrics": {
-        "visits": 11539824,
-        "playing": 1,
-        "favorites": 530225,
-        "likeRatio": 0.6092921733707515,
-        "updatedAt": "2026-12-27T09:45:51.888Z"
+        "visits": 11540759,
+        "playing": 5,
+        "favorites": 530248,
+        "likeRatio": 0.6094139650872819,
+        "updatedAt": "2026-12-28T10:46:10.166Z"
       },
       "contentFile": "assets/www-tower-flood-race/content.json"
     },
@@ -63,11 +63,11 @@
         "includeInHeroVisitTotal": true
       },
       "metrics": {
-        "visits": 57421,
+        "visits": 57422,
         "playing": 0,
         "favorites": 249,
         "likeRatio": 0.5555555555555556,
-        "updatedAt": "2026-12-27T09:45:51.888Z"
+        "updatedAt": "2026-12-28T10:46:10.166Z"
       }
     },
     {
@@ -83,11 +83,11 @@
         "includeInHeroVisitTotal": true
       },
       "metrics": {
-        "visits": 146649,
+        "visits": 146664,
         "playing": 0,
         "favorites": 761,
         "likeRatio": 0.8670731707317073,
-        "updatedAt": "2026-12-27T09:45:51.888Z"
+        "updatedAt": "2026-12-28T10:46:10.166Z"
       },
       "contentFile": "assets/www-korean-spa/content.json"
     },
@@ -152,11 +152,11 @@
         "includeInHeroVisitTotal": true
       },
       "metrics": {
-        "visits": 1353771,
+        "visits": 1354051,
         "playing": 0,
         "favorites": 12859,
         "likeRatio": 0.7649402390438247,
-        "updatedAt": "2026-12-27T09:45:51.888Z"
+        "updatedAt": "2026-12-28T10:46:10.166Z"
       },
       "contentFile": "assets/www-tomato-splatter-simulator/content.json"
     },
@@ -173,11 +173,11 @@
         "includeInHeroVisitTotal": true
       },
       "metrics": {
-        "visits": 959506,
-        "playing": 20,
-        "favorites": 9457,
-        "likeRatio": 0.9666246240419133,
-        "updatedAt": "2026-12-27T09:45:51.888Z"
+        "visits": 963142,
+        "playing": 10,
+        "favorites": 9484,
+        "likeRatio": 0.9665438324282389,
+        "updatedAt": "2026-12-28T10:46:10.166Z"
       },
       "contentFile": "assets/www-afk-or/content.json"
     },
@@ -194,11 +194,11 @@
         "includeInHeroVisitTotal": true
       },
       "metrics": {
-        "visits": 432537,
-        "playing": 6,
-        "favorites": 7680,
-        "likeRatio": 0.8414839797639123,
-        "updatedAt": "2026-12-27T09:45:51.888Z"
+        "visits": 433116,
+        "playing": 8,
+        "favorites": 7691,
+        "likeRatio": 0.8417508417508418,
+        "updatedAt": "2026-12-28T10:46:10.166Z"
       },
       "contentFile": "assets/www-free-ugc-rng/content.json"
     },
@@ -220,7 +220,7 @@
         "playing": 0,
         "favorites": 84,
         "likeRatio": 0.5652173913043478,
-        "updatedAt": "2026-12-27T09:45:51.888Z"
+        "updatedAt": "2026-12-28T10:46:10.166Z"
       },
       "pinned": true,
       "contentFile": "assets/www-enchant-a-weapon/content.json"
@@ -307,7 +307,7 @@
         "free-ugc-rng",
         "enchanted-weapon"
       ],
-      "totalVisits": 14492922,
+      "totalVisits": 14498368,
       "visitProjectIds": [
         "tower-flood-race",
         "fruit-battles",
@@ -317,7 +317,7 @@
         "free-ugc-rng",
         "enchanted-weapon"
       ],
-      "updatedAt": "2026-12-27T09:45:51.888Z"
+      "updatedAt": "2026-12-28T10:46:10.166Z"
     }
   }
 }
