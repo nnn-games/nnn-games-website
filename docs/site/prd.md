@@ -16,8 +16,9 @@
 
 ## 3. 정보 구조 (현재 구현)
 - **홈(`index.html`)**
-  - Hero: Roblox 전문 스튜디오 메시지, CTA는 `projects-roblox.html`.
-  - 커뮤니티 포털: `data/community-groups.json`에 정의된 활성 Roblox 그룹의 아이콘/멤버 수를 표시. `npm run update:metrics`가 `status/showOnHomepage/includeInHeroSubscriberTotal` 플래그 기준으로 `data/communities.json`을 생성/갱신하고, 프런트는 이 JSON을 우선 사용하며 실패 시 설정 JSON + Roblox 공개 API로 폴백한다. 각 링크는 Roblox share/community URL로 연결.
+  - Hero: Roblox 전문 스튜디오 메시지, CTA는 `projects-roblox.html`. 외부 라이브러리 없이 순수 WebGL2(`js/webgl-stage.js`)로 추상 도형 대신 **현재 포커스된 운영 게임(현재 7종)의 실제 씬을 2.5D 깊이 패럴랙스 + 소프트 블룸으로 실시간 크로스페이드**하는 시네마틱 백드롭과 `data/projects.json` 연동 **운영 게임 전체 3D 쇼케이스 캐러셀**(데스크톱, 3D 레이캐스팅 호버 포커스·중앙 카드 클릭 상세 이동·사이드 카드 클릭 전환·좌/우 드래그 스와이프·6초 자동 순환·KO/EN/JA 실시간 글래스 HUD 컨트롤)·스파크 파티클을 렌더링하며, 모바일과 WebGL 미지원 시 기존 레이아웃/CSS 배경으로 자동 폴백.
+  - UGC 스포트라이트(`#home-ugc-spotlight`): 기존 정적 대표 이미지를 폴백으로 유지하면서 WebGL2 3D 인터랙티브 턴테이블(5장 UGC 아트워크 드래그 360° 회전, KO/EN/JA 힌트 배지 `ugc_3d_hint`)을 제공하며, 추후 `.glb` 3D 모델 뷰어로 확장 가능.
+  - 커뮤니티 포털: `data/community-groups.json`에 정의된 활성 Roblox 그룹의 아이콘/멤버 수를 히어로 WebGL 하단과 자연스럽게 이어지는 다크 글래스 브릿지 밴드(가입자 총계 필 배지·다크 글래스 카드·아이콘 링·다크 페이드 스크롤러)로 표시. `npm run update:metrics`가 `status/showOnHomepage/includeInHeroSubscriberTotal` 플래그 기준으로 `data/communities.json`을 생성/갱신하고, 프런트는 이 JSON을 우선 사용하며 실패 시 설정 JSON + Roblox 공개 API로 폴백한다. 각 링크는 Roblox share/community URL로 연결.
   - 프로젝트 프리뷰: `projects-data.js`의 featured 목록을 `project-renderer.js`로 동적 렌더.
   - NNNRPG 커뮤니티(`487193470`)를 홈 포털과 히어로 멤버 합계에 포함합니다.
 - **프로젝트 목록(`projects-roblox.html`)**: 필터/검색 UI(카테고리/상태/검색) 적용, 카드 렌더.
@@ -25,7 +26,7 @@
   - 공통 HTML 셸과 `js/project-detail.js`, 프로젝트별 콘텐츠 설정으로 렌더합니다. 등록 페이지는 아래 프로젝트 파이프라인을 따릅니다.
   - Ducky Merge Farm [RNG], Star Reach, Hacker vs Security는 2026-09-29 아카이브하여 사이트와 사이트맵에서 제외했습니다. 원본은 `_archive/projects/2026-09-29/`에 보관합니다.
 - **문의(`contact.html`)**: 이메일, 주소, 사업자등록번호, 지도 iframe.
-- **공통 UI**: 헤더/푸터, 모바일 메뉴 토글(`js/main.js`), 이미지 지연 로딩 및 스크롤 애니메이션, CTA 추적(sendBeacon 우선 → fetch 폴백, payload v/schema/cta/origin/projectId/href/text/viewport 포함). `meta[name="cta-endpoint"]`/전역 `window.CTA_CONFIG.endpoint`로 엔드포인트 오버라이드 가능, 기본 `/analytics/cta`, 스키마 버전은 `cta-schema-version` 메타 또는 전역 설정으로 덮어씀(기본 `v1`).
+- **공통 UI**: 풀블리드 다크 글래스 헤더(상단 다크 구간에서는 다크 글래스, 화이트 본문 진입 시 `.scrolled` 화이트 글래스로 자동 전환, 다크/라이트 대응 모바일 메뉴 토글 `js/main.js`), 푸터, 이미지 지연 로딩 및 스크롤 애니메이션, 공통 WebGL2 게임 씬 스테이지(`site/_partials/head-common.html`을 통해 `js/webgl-stage.js` 자동 로드 — 목록·문의 `.page-header` 전체 게임 썸네일 2행 3D 파노라마 월, 상세 `.project-header` 해당 게임 대표 씬 2.5D 시네마틱 백드롭 + 인게임 갤러리 좌/우 3D 원근 날개 프리뷰, `.project-card`/`.community-card`/`.hero-stat` 포인터 3D 틸트·스펙큘러 광택, `IntersectionObserver` 유휴 정지·`prefers-reduced-motion: reduce` 정적 1프레임·DOM 분리 시 컨텍스트 자동 해제), CTA 추적(sendBeacon 우선 → fetch 폴백, payload v/schema/cta/origin/projectId/href/text/viewport 포함). `meta[name="cta-endpoint"]`/전역 `window.CTA_CONFIG.endpoint`로 엔드포인트 오버라이드 가능, 기본 `/analytics/cta`, 스키마 버전은 `cta-schema-version` 메타 또는 전역 설정으로 덮어씀(기본 `v1`).
 
 ## 4. 데이터 및 렌더링 구조
 - **데이터 소스**: `data/projects.json` (정적 JSON) + `js/projects-data.js` (fallback)

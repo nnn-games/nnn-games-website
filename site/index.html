@@ -23,7 +23,7 @@
     <!-- @include header active="home" -->
 
     <main>
-        <section class="hero">
+        <section class="hero" data-webgl-stage="hero">
             <div class="container hero-shell">
                 <div class="hero-content">
                     <p class="hero-eyebrow" data-key="hero_eyebrow">Roblox Development Studio</p>
@@ -47,6 +47,29 @@
                         </article>
                     </div>
                 </div>
+                <aside class="hero-showcase-stage" aria-label="Live Showcase" data-key-aria-label="hero_showcase_kicker">
+                    <div class="hero-showcase-dock" data-hero-showcase-dock tabindex="0">
+                        <div class="hero-showcase-dock-top">
+                            <span class="hero-showcase-kicker" data-key="hero_showcase_kicker">라이브 쇼케이스</span>
+                            <span class="hero-showcase-counter" data-hero-showcase-counter>1 / 7</span>
+                            <div class="hero-showcase-controls">
+                                <button type="button" class="hero-showcase-nav" data-hero-showcase-prev aria-label="이전 게임" data-key-aria-label="hero_showcase_prev">&#8249;</button>
+                                <button type="button" class="hero-showcase-nav" data-hero-showcase-next aria-label="다음 게임" data-key-aria-label="hero_showcase_next">&#8250;</button>
+                            </div>
+                        </div>
+                        <a href="projects-roblox.html" class="hero-showcase-card-link" data-hero-showcase-link data-cta="hero-showcase" data-project-id="" data-cta-origin="hero-3d-showcase">
+                            <div class="hero-showcase-card-text">
+                                <strong data-hero-showcase-title>Enchant a Weapon</strong>
+                                <span data-hero-showcase-meta>--</span>
+                            </div>
+                            <span class="hero-showcase-open" data-key="hero_showcase_open">상세 보기</span>
+                        </a>
+                        <div class="hero-showcase-dock-bottom">
+                            <div class="hero-showcase-dots" data-hero-showcase-dots></div>
+                            <span class="hero-showcase-hint" data-key="hero_showcase_hint">카드를 클릭해 상세 보기</span>
+                        </div>
+                    </div>
+                </aside>
             </div>
         </section>
 
@@ -75,8 +98,9 @@
         <section class="ugc-spotlight-section">
             <div class="container">
                 <div class="ugc-spotlight-shell" id="home-ugc-spotlight">
-                    <div class="ugc-spotlight-media">
+                    <div class="ugc-spotlight-media" data-webgl-ugc-stage>
                         <img src="images/nnnugc-main.jpg" alt="NNN UGC" data-home-ugc-image loading="lazy">
+                        <span class="ugc-3d-badge" data-key="ugc_3d_hint">3D · 드래그하여 회전</span>
                     </div>
                     <div class="ugc-spotlight-content">
                         <p class="section-kicker">UGC</p>

@@ -23,6 +23,11 @@ const translations = {
         hero_stat_projects: "운영 프로젝트",
         hero_stat_visits: "누적 방문 수",
         hero_stat_communities: "커뮤니티 구독자",
+        hero_showcase_kicker: "라이브 쇼케이스",
+        hero_showcase_prev: "이전 게임",
+        hero_showcase_next: "다음 게임",
+        hero_showcase_open: "상세 보기 →",
+        hero_showcase_hint: "카드를 클릭해 상세 보기",
 
         // 커뮤니티
         community_title: "NNN 커뮤니티",
@@ -113,6 +118,7 @@ const translations = {
         project_nnn_ugc_platform: "플랫폼: ROBLOX",
         project_nnn_ugc_summary_p1: "NNN UGC는 Roblox 이용자를 위한 트렌디하고 창의적인 아바타 아이템을 제작·판매하는 수익형 콘텐츠 프로젝트입니다.",
         project_nnn_ugc_summary_p2: "Z세대 감각에 맞춘 디자인, 시즌 테마, SNS 연동 요소로 꾸미기·소장 욕구를 자극하는 패션 중심 UGC 브랜드를 구축합니다.",
+        ugc_3d_hint: "3D · 드래그하여 회전",
 
         // 푸터
         footer_about_title: "NNN GAMES",
@@ -144,6 +150,11 @@ const translations = {
         hero_stat_projects: "live projects",
         hero_stat_visits: "total visits",
         hero_stat_communities: "community subscribers",
+        hero_showcase_kicker: "Live Showcase",
+        hero_showcase_prev: "Previous game",
+        hero_showcase_next: "Next game",
+        hero_showcase_open: "Details →",
+        hero_showcase_hint: "Click a card to explore",
 
         community_title: "NNN communities",
         community_subtitle: "Counting subscribers...",
@@ -226,6 +237,7 @@ const translations = {
         project_nnn_ugc_platform: "Platform: ROBLOX",
         project_nnn_ugc_summary_p1: "NNN UGC is a revenue-driven Roblox content project that designs and sells trendy, creative avatar items.",
         project_nnn_ugc_summary_p2: "We build a fashion-led UGC brand that taps Gen Z taste, seasonal themes, and SNS-friendly looks to drive customization and collection demand.",
+        ugc_3d_hint: "3D · Drag to rotate",
 
         footer_about_title: "NNN GAMES",
         footer_about_text: "NNN GAMES is a premium studio delivering fun and value to global players through Roblox-native games and UGC.",
@@ -256,6 +268,11 @@ const translations = {
         hero_stat_projects: "運営プロジェクト",
         hero_stat_visits: "累計訪問数",
         hero_stat_communities: "コミュニティ加入者",
+        hero_showcase_kicker: "ライブショーケース",
+        hero_showcase_prev: "前のゲーム",
+        hero_showcase_next: "次のゲーム",
+        hero_showcase_open: "詳細を見る →",
+        hero_showcase_hint: "カードをクリックして詳細へ",
 
         community_title: "NNN コミュニティ",
         community_subtitle: "加入者数を集計中...",
@@ -338,6 +355,7 @@ const translations = {
         project_nnn_ugc_platform: "プラットフォーム：ROBLOX",
         project_nnn_ugc_summary_p1: "NNN UGCは、Robloxユーザー向けにトレンド感のあるアバターアイテムを制作・販売する収益型コンテンツプロジェクトです。",
         project_nnn_ugc_summary_p2: "Z世代の感覚に合わせたデザイン、シーズンテーマ、SNS連動要素により、着せ替えとコレクション欲求を刺激するファッション中心のUGCブランドを構築します。",
+        ugc_3d_hint: "3D · ドラッグで回転",
 
         footer_about_title: "NNN GAMES",
         footer_about_text: "NNN GAMESは、RobloxネイティブのUGCとゲームコンテンツで、世界中のユーザーに楽しさと価値を届けるプレミアムスタジオです。",

@@ -635,3 +635,37 @@
 - Tomato Splatter의 전장 15종 제작 완료를 로비·몬스터 애셋과 분리해 KO/EN 아트 완료 목록에 표시.
 - `03 전투시스템 제작 중`을 KO/EN 진행 항목에 추가하고 아트 진척률을 04로 변경.
 - 28~34장 영문 문구를 북미 게임업계 표현으로 정리하고 신규 콘텐츠 플레이테스트·무기 조합 120개를 명시.
+
+
+### 2026-12-29 — 홈페이지 순수 WebGL2 3D 스테이지 및 인터랙션 고도화 (1~2단계)
+
+- 외부 라이브러리 의존성 없이 순수 WebGL2 엔진 `site/js/webgl-stage.js`를 추가하고 `site/_partials/head-common.html`을 통해 홈페이지 전체 14개 페이지에 `defer` 로드(`site/privacy/`·`decks/` 제외).
+- 홈 히어로(`.hero`, `data-webgl-stage="hero"`): 볼류메트릭 스튜디오 셰이더, 원근 Roblox 베이스플레이트 그리드, 인스탄싱 3D 복셀, `projects.json` 연동 운영 게임 상위 3종 3D 플로팅 쇼케이스 카드(데스크톱), 3D 심도 파티클 구현. 기존 다국어·실시간 지표·CTA 구조 유지.
+- 서브 페이지 배너(`.page-header`, 동적 `.project-header`): 중앙 텍스트 대비를 비워 둔 좌우 날개 3D 복셀 앰비언트 프리셋 자동 적용 및 언어 전환·DOM 교체 시 WebGL 컨텍스트(`WEBGL_lose_context`) 자동 해제.
+- 홈 UGC 스포트라이트(`#home-ugc-spotlight`): 기존 `<img>` 폴백을 유지하며 5장 UGC 아트워크 기반 3D 인터랙티브 드래그 턴테이블 프리뷰와 KO/EN/JA 힌트 배지(`ugc_3d_hint`) 추가. 프로젝트·커뮤니티·히어로 통계 카드에 이벤트 위임 기반 3D 틸트 + 스펙큘러 광택 적용.
+- 접근성·성능·안정성: `IntersectionObserver` 및 `visibilitychange` 유휴 정지, DPR ≤ 2 제한, `prefers-reduced-motion: reduce` 정적 1프레임 렌더, WebGL 미지원·컨텍스트 유실 시 기존 CSS 배경/이미지로 무오류 폴백.
+- 검증: `npm run check`(링크 669건·i18n KO/EN/JA 각 99키·data·ESLint·deck-policy 5/5), `npm run agent:test`(4/4), `/`, `/projects-roblox.html`, `/contact.html`, `/enchanted-weapon.html`, `/hunt-a-slime.html` KO/EN/JA × 1280·390·320px smoke 45조합 통과(실패·경고 0건), 일반 모션 환경 Playwright로 카드 3D 틸트·UGC 드래그·언어 전환 컨텍스트 정리 확인 및 PC/모바일 PNG 직접 검수. 증거: `exports/agent/2026-12-29T13-09-35-614Z-69485/report.json`.
+
+
+### 2026-12-29 — 히어로 3D 게임 카드 인터랙션 고도화 (운영 7종 3D 캐러셀)
+
+- `site/js/webgl-stage.js`의 히어로 3D 쇼케이스를 정적 3장에서 `projects.json` 운영 게임 전체(현재 7종, `pinned` 우선 → 방문 수 내림차순) 원형 3D 캐러셀로 확장.
+- 4×4 역행렬 언프로젝션 + 모델 행렬 평면 교차 기반 3D 레이캐스팅을 추가해 중앙 포커스 카드 호버 팝업·정면 정렬·글로우 강화(`uHighlight`) 및 클릭 시 해당 프로젝트 상세 페이지 이동(기존 CTA 추적 연계), 사이드 카드 클릭 시 부드러운 3D 회전 전환, 좌/우 드래그 스와이프, 6초 자동 순환(호버·포커스·`reducedMotion` 일시 정지) 구현.
+- `site/index.html`·`site/styles/tailwind.css`·`site/js/i18n.js`: 데스크톱(`>= 1024px`, WebGL 활성 시) 우측 하단에 글래스모피즘 쇼케이스 HUD(`.hero-showcase-dock`) 추가. 현재 게임 제목·방문 수·좋아요%·상세 링크·이전/다음 버튼·7개 도트 인디케이터·키보드 좌/우 화살표 조작을 지원하며 `languageChanged` 이벤트로 KO/EN/JA 실시간 동기화. 모바일(390/320px)과 WebGL 폴백 레이아웃은 그대로 유지.
+- 검증: `npm run check`(링크 670건·i18n KO/EN/JA 각 104키·data·ESLint·deck-policy 5/5), 홈 `/` KO/EN/JA × 1280·390·320px smoke 9조합 통과(실패·경고 0건). 일반 모션 Playwright로 7종 로드·3D 레이캐스팅 호버·사이드 카드 클릭 전환·HUD/도트/언어 전환·중앙 카드 직접 클릭 상세 페이지 네비게이션(`/free-ugc-rng.html`)·콘솔 에러 0건 확인 및 최종 PNG 직접 검수. 증거: `exports/agent/2026-12-29T13-30-42-593Z-85275/report.json`.
+
+
+### 2026-12-29 — 풀블리드 다크 글래스 헤더 및 커뮤니티 다크 글래스 브릿지 밴드
+
+- `site/styles/tailwind.css`·`site/js/main.js`: 공통 고정 헤더(`.main-header`)를 최상단 반투명 다크 글래스로 전환하고 `.hero`·`.page-header`·`.project-header`의 `mt-16`을 상단 패딩으로 흡수해 WebGL 배경이 헤더 뒤까지 풀블리드로 이어지도록 개선. 투명 PNG 노란 로고의 대비를 높이고, 다크 구간 하단 경계(`getBoundingClientRect().bottom`) 기준으로 화이트 본문 진입 시 `.scrolled` 화이트 글래스로 자연스럽게 전환(모바일 드롭다운도 다크/화이트 상태 동기화).
+- `.community-section`: 히어로 WebGL 하단에서 자연스럽게 이어지는 딥 네이비~슬레이트 다크 글래스 브릿지 밴드로 리디자인. 총 가입자 수 발광 필 배지, 다크 글래스 카드·아이콘 시안 링·글래스 방문 버튼, 다크 페이드 스크롤러 및 원형 글래스 좌/우 내비게이션 적용.
+- 검증: `npm run check` 통과, `/`, `/projects-roblox.html`, `/contact.html`, `/enchanted-weapon.html`, `/hunt-a-slime.html` KO/EN/JA × 1280·390·320px smoke 45조합 통과(실패·경고 0건), Playwright 스크롤 테마 전환(`atTop` → `inDarkZone` → `inWhiteBody`) 확인 및 PC/모바일/서브 페이지 PNG 직접 검수. 증거: `exports/agent/2026-12-29T13-38-37-257Z-92610/report.json`.
+
+
+### 2026-12-29 — 히어로 추상 도형 제거 및 실제 게임 씬 WebGL2 연출 전환
+
+- `site/js/webgl-stage.js`에서 추상 복셀 큐브 지오메트리·셰이더를 모두 제거하고, 실제 게임 썸네일·대표 아트워크·인게임 갤러리 스크린샷을 활용한 3가지 WebGL2 게임 씬 연출로 재설계.
+- 홈 히어로(`hero`): 우측 7종 3D 캐러셀의 현재 포커스 게임이 바뀔 때마다 배경 전체 게임 씬이 밝기 기반 2.5D 깊이 패럴랙스 + 9-tap 소프트 시네마 디포커스로 실시간 크로스페이드 전환.
+- 프로젝트 상세 배너(`detail`, 11개 전체): `ProjectDetailConfigs`와 `projects.json`에서 해당 게임 대표 씬과 갤러리 이미지를 자동 수집해 2.5D 시네마틱 백드롭으로 깔고, 갤러리 2장 이상 보유 게임은 데스크톱 좌/우 여백(`halfW * 0.77~0.94`)에 중앙 텍스트를 가리지 않는 3D 인게임 갤러리 날개 카드로 배치.
+- Roblox 프로젝트 목록·문의 배너(`wall`, `projects-roblox.html`, `contact.html`): `projects.json` 전체 게임 썸네일(11종, `projects-data.js` 미로드 페이지용 직접 fetch 폴백 포함)을 2행 × 10타일 교차 스크롤 3D 파노라마 월로 화면 좌우 풀스팬 렌더링하고 중앙 텍스트 가독성 마스크 적용.
+- 검증: `npm run check`(링크 670건·i18n KO/EN/JA 각 104키·data·ESLint·deck-policy 5/5), `/`, `/projects-roblox.html`, `/contact.html`, `/enchanted-weapon.html`, `/korean-spa.html`, `/hunt-a-slime.html` KO/EN/JA × 1280·390·320px smoke 54조합 통과(실패·경고 0건), 일반 모션 Playwright 백드롭 크로스페이드 확인 및 PC/모바일 PNG 직접 검수. 증거: `exports/agent/2026-12-29T13-57-14-934Z-9440/report.json`.

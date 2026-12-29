@@ -54,15 +54,25 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 스크롤 시 헤더 스타일 변경
+    // 스크롤 시 헤더 테마 전환 (상단 다크 구간에서는 다크 글래스, 화이트 본문 진입 시 화이트 글래스)
+    const syncHeaderTheme = () => {
+        if (!header) return;
+        const headerHeight = header.offsetHeight || 64;
+        const darkAnchor = document.querySelector('.community-section')
+            || document.querySelector('.hero, .page-header, .project-header');
+        const isElevated = window.scrollY > 24;
+        let isLightBody = window.scrollY > 50;
+        if (darkAnchor) {
+            isLightBody = darkAnchor.getBoundingClientRect().bottom <= headerHeight + 4;
+        }
+        header.classList.toggle('is-elevated', isElevated);
+        header.classList.toggle('scrolled', isLightBody);
+    };
+
     if (header) {
-        window.addEventListener('scroll', function () {
-            if (window.scrollY > 50) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
-        });
+        syncHeaderTheme();
+        window.addEventListener('scroll', syncHeaderTheme, { passive: true });
+        window.addEventListener('resize', syncHeaderTheme, { passive: true });
     }
 
     // 부드러운 스크롤 (앵커 링크)
@@ -426,6 +436,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('projectDetailRendered', function () {
         renderHeaderMetrics();
         applyProjectLinks();
+        syncHeaderTheme();
     });
 
     // 상세 페이지 헤더 지표 (visits, likeRatio)
