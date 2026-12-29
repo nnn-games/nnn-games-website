@@ -2,7 +2,7 @@
 (function () {
     window.ProjectDetailConfigs = window.ProjectDetailConfigs || {};
 
-    window.ProjectDetailReady = fetch('assets/www-enchant-a-weapon/content.json', { cache: 'no-cache' })
+    window.ProjectDetailReady = fetch((window.NNNUtils && window.NNNUtils.assetPath ? window.NNNUtils.assetPath('assets/www-enchant-a-weapon/content.json') : 'assets/www-enchant-a-weapon/content.json'), { cache: 'no-cache' })
         .then(function (response) {
             if (!response.ok) {
                 throw new Error('Enchant a Weapon 콘텐츠를 불러올 수 없습니다 (' + response.status + ')');

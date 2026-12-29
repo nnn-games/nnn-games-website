@@ -66,7 +66,8 @@ const ProjectManager = {
 
     loadProjectsData: function () {
         if (this.loadPromise) return this.loadPromise;
-        this.loadPromise = fetch('data/projects.json', { cache: 'no-cache' })
+        const dataUrl = window.NNNUtils && window.NNNUtils.assetPath ? window.NNNUtils.assetPath('data/projects.json') : 'data/projects.json';
+        this.loadPromise = fetch(dataUrl, { cache: 'no-cache' })
             .then(res => res.ok ? res.json() : Promise.reject(new Error('Failed to load projects.json')))
             .then(json => {
                 const all = Array.isArray(json.all) ? json.all : [];

@@ -2,7 +2,7 @@
 (function () {
     window.ProjectDetailConfigs = window.ProjectDetailConfigs || {};
 
-    window.ProjectDetailReady = fetch('assets/www-tower-flood-race/content.json', { cache: 'no-cache' })
+    window.ProjectDetailReady = fetch((window.NNNUtils && window.NNNUtils.assetPath ? window.NNNUtils.assetPath('assets/www-tower-flood-race/content.json') : 'assets/www-tower-flood-race/content.json'), { cache: 'no-cache' })
         .then(function (response) {
             if (!response.ok) {
                 throw new Error('Tower Flood Race 콘텐츠를 불러올 수 없습니다 (' + response.status + ')');

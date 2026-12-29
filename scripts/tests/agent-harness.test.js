@@ -77,6 +77,7 @@ test('생성한 초안을 실제 렌더하고 JS 예외·없는 이미지·넘�
     'scripts/lib/deck-policy.js',
     'scripts/lib/build-output.js',
     'scripts/lib/project-content.js',
+    'scripts/lib/seo-geo.js',
     'scripts/lib/preview-server.js',
     'scripts/agent/smoke.js',
     'scripts/export-deck.js',

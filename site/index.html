@@ -4,17 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-key="page_title">NNN Games | Professional Roblox Game & UGC Studio</title>
-    <meta name="description" content="NNN GAMES is a professional Roblox game & UGC studio delivering platform-native experiences, retention systems, and proven live ops.">
-    <meta name="keywords" content="Roblox, UGC, Roblox studio, Roblox development, live ops, NNN GAMES">
-    <meta property="og:title" content="NNN Games | Professional Roblox Game & UGC Studio">
-    <meta property="og:description" content="Roblox-native games and UGC with top-tier quality, retention, and live operations.">
+    <title data-key="page_title">NNN GAMES | Roblox 게임 · UGC 전문 개발 스튜디오</title>
+    <meta name="description" content="NNN GAMES(트리플엔게임즈)는 리텐션 시스템과 라이브옵스 역량을 바탕으로 Roblox 게임과 UGC 아이템을 제작·운영하는 전문 스튜디오입니다.">
+    <meta name="keywords" content="NNN GAMES, 트리플엔게임즈, Roblox, 로블록스, UGC, Roblox 개발 스튜디오, 라이브옵스, Roblox 게임 제작">
+    <meta property="og:title" content="NNN GAMES | Roblox 게임 · UGC 전문 개발 스튜디오">
+    <meta property="og:description" content="Roblox 네이티브 게임과 UGC를 기획·제작·라이브 운영하는 전문 스튜디오 NNN GAMES의 포트폴리오와 커뮤니티를 소개합니다.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="images/nnn-logo.png">
     <meta property="og:site_name" content="NNN GAMES">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="NNN Games | Professional Roblox Game & UGC Studio">
-    <meta name="twitter:description" content="Roblox-native games and UGC with top-tier quality, retention, and live operations.">
+    <meta name="twitter:title" content="NNN GAMES | Roblox 게임 · UGC 전문 개발 스튜디오">
+    <meta name="twitter:description" content="Roblox 네이티브 게임과 UGC를 기획·제작·라이브 운영하는 전문 스튜디오 NNN GAMES의 포트폴리오와 커뮤니티를 소개합니다.">
     <meta name="twitter:image" content="images/nnn-logo.png">
     <!-- @include head-common -->
 </head>
@@ -24,6 +24,7 @@
 
     <main>
         <section class="hero" data-webgl-stage="hero">
+            <div class="hero-playground-layer" data-hero-playground aria-label="인터랙티브 게임 쇼케이스" data-key-aria-label="hero_playground_label"></div>
             <div class="container hero-shell">
                 <div class="hero-content">
                     <p class="hero-eyebrow" data-key="hero_eyebrow">Roblox Development Studio</p>
@@ -47,29 +48,23 @@
                         </article>
                     </div>
                 </div>
-                <aside class="hero-showcase-stage" aria-label="Live Showcase" data-key-aria-label="hero_showcase_kicker">
-                    <div class="hero-showcase-dock" data-hero-showcase-dock tabindex="0">
-                        <div class="hero-showcase-dock-top">
-                            <span class="hero-showcase-kicker" data-key="hero_showcase_kicker">라이브 쇼케이스</span>
-                            <span class="hero-showcase-counter" data-hero-showcase-counter>1 / 7</span>
-                            <div class="hero-showcase-controls">
-                                <button type="button" class="hero-showcase-nav" data-hero-showcase-prev aria-label="이전 게임" data-key-aria-label="hero_showcase_prev">&#8249;</button>
-                                <button type="button" class="hero-showcase-nav" data-hero-showcase-next aria-label="다음 게임" data-key-aria-label="hero_showcase_next">&#8250;</button>
-                            </div>
-                        </div>
-                        <a href="projects-roblox.html" class="hero-showcase-card-link" data-hero-showcase-link data-cta="hero-showcase" data-project-id="" data-cta-origin="hero-3d-showcase">
-                            <div class="hero-showcase-card-text">
-                                <strong data-hero-showcase-title>Enchant a Weapon</strong>
-                                <span data-hero-showcase-meta>--</span>
-                            </div>
-                            <span class="hero-showcase-open" data-key="hero_showcase_open">상세 보기</span>
-                        </a>
-                        <div class="hero-showcase-dock-bottom">
-                            <div class="hero-showcase-dots" data-hero-showcase-dots></div>
-                            <span class="hero-showcase-hint" data-key="hero_showcase_hint">카드를 클릭해 상세 보기</span>
-                        </div>
-                    </div>
-                </aside>
+            </div>
+            <div class="hero-playground-fab" data-hero-playground-fab>
+                <button type="button" class="hero-fab-btn hero-fab-accent" data-playground-burst aria-label="충격파" data-key-aria-label="hero_playground_burst">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>
+                    <span class="hero-fab-tooltip" data-key="hero_playground_burst">충격파</span>
+                </button>
+                <button type="button" class="hero-fab-btn" data-playground-reset aria-label="정렬" data-key-aria-label="hero_playground_reset">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                    </svg>
+                    <span class="hero-fab-tooltip" data-key="hero_playground_reset">정렬</span>
+                </button>
             </div>
         </section>
 
@@ -99,7 +94,7 @@
             <div class="container">
                 <div class="ugc-spotlight-shell" id="home-ugc-spotlight">
                     <div class="ugc-spotlight-media" data-webgl-ugc-stage>
-                        <img src="images/nnnugc-main.jpg" alt="NNN UGC" data-home-ugc-image loading="lazy">
+                        <img src="images/nnnugc-main.jpg" alt="NNN UGC" data-home-ugc-image loading="lazy" decoding="async">
                         <span class="ugc-3d-badge" data-key="ugc_3d_hint">3D · 드래그하여 회전</span>
                     </div>
                     <div class="ugc-spotlight-content">
@@ -120,6 +115,40 @@
                             <a href="nnn-ugc.html" class="btn-primary" data-home-ugc-detail data-cta="home-ugc-detail" data-project-id="nnn-ugc" data-cta-origin="home-ugc-section" data-key="learn_more">자세히 보기 →</a>
                             <a href="#" class="btn-ghost" data-cta="group" data-project-id="nnn-ugc" data-cta-origin="home-ugc-section" data-key="cta_visit_group">그룹 방문</a>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="faq-section" id="studio-faq" aria-labelledby="studio-faq-title">
+            <div class="container">
+                <div class="faq-shell">
+                    <div class="faq-header">
+                        <p class="section-kicker" data-key="faq_kicker">FAQ</p>
+                        <h2 id="studio-faq-title" data-key="faq_title">자주 묻는 질문</h2>
+                        <p data-key="faq_subtitle">NNN GAMES의 Roblox 개발 역량, 대표 프로젝트, 브랜드 협업 절차를 한눈에 확인하세요.</p>
+                    </div>
+                    <div class="faq-list">
+                        <details class="faq-item" open>
+                            <summary class="faq-question" data-key="faq_q1">NNN GAMES(트리플엔게임즈)는 어떤 스튜디오인가요?</summary>
+                            <p class="faq-answer" data-key="faq_a1">NNN GAMES(주식회사 트리플엔게임즈, Triple N Games Inc.)는 대한민국에 본사를 둔 Roblox 게임·UGC 전문 개발 스튜디오입니다. 플랫폼 네이티브 게임 설계, 리텐션 중심 시스템, 라이브옵스 운영과 Z세대 대상 UGC 아바타 아이템 제작을 전문으로 합니다.</p>
+                        </details>
+                        <details class="faq-item">
+                            <summary class="faq-question" data-key="faq_q2">대표 Roblox 게임과 주요 성과는 무엇인가요?</summary>
+                            <p class="faq-answer" data-key="faq_a2">Tower Flood Race, Tomato Splatter Simulator, [Free UGC] AFK or arcade game, FREE UGC RNG, Korean Spa, Fruit Battles, Enchant a Weapon 등 다수의 라이브 게임을 운영하고 있으며, Hunt a Slime·Tomato Splatter·ASMR UGC Town·NNN UGC 등 신규 파이프라인을 개발하고 있습니다. 실시간 누적 방문 수와 커뮤니티 규모는 홈 히어로 및 각 프로젝트 상세 페이지에 공개합니다.</p>
+                        </details>
+                        <details class="faq-item">
+                            <summary class="faq-question" data-key="faq_q3">브랜드 협업이나 Roblox 게임·UGC 공동 제작도 가능한가요?</summary>
+                            <p class="faq-answer" data-key="faq_a3">네. 브랜드 체험형 Roblox 월드 구축, 무료/한정판 UGC 아바타 아이템 캠페인, IP 연계 미니게임 및 라이브옵스 운영까지 기획·제작·운영 전 과정을 협업할 수 있습니다.</p>
+                        </details>
+                        <details class="faq-item">
+                            <summary class="faq-question" data-key="faq_q4">NNN GAMES의 게임과 커뮤니티는 어디서 체험할 수 있나요?</summary>
+                            <p class="faq-answer" data-key="faq_a4">프로젝트 목록과 각 상세 페이지의 공식 Roblox 링크를 통해 바로 플레이할 수 있으며, NNN UGC·NNN PLAY·BlockyUGC·Tomato Lab·NNN Weapon Master·NNN FUN·NNNRPG 공식 Roblox 커뮤니티에서 업데이트와 이벤트를 확인할 수 있습니다.</p>
+                        </details>
+                        <details class="faq-item">
+                            <summary class="faq-question" data-key="faq_q5">비즈니스 및 협업 문의는 어떻게 진행하나요?</summary>
+                            <p class="faq-answer" data-key="faq_a5">문의 페이지(contact.html) 또는 공식 이메일 developer@triplengames.com으로 프로젝트 개요·일정·협업 형태를 보내주시면 담당 팀이 빠르게 회신합니다.</p>
+                        </details>
                     </div>
                 </div>
             </div>

@@ -2,7 +2,7 @@
 (function () {
     window.ProjectDetailConfigs = window.ProjectDetailConfigs || {};
 
-    window.ProjectDetailReady = fetch('assets/www-hunt-a-slime/content.json', { cache: 'no-cache' })
+    window.ProjectDetailReady = fetch((window.NNNUtils && window.NNNUtils.assetPath ? window.NNNUtils.assetPath('assets/www-hunt-a-slime/content.json') : 'assets/www-hunt-a-slime/content.json'), { cache: 'no-cache' })
         .then(function (response) {
             if (!response.ok) {
                 throw new Error('Hunt a Slime 콘텐츠를 불러올 수 없습니다 (' + response.status + ')');

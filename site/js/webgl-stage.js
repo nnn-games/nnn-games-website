@@ -1,10 +1,9 @@
-// 순수 WebGL2 게임 씬 3D 스테이지 & 인터랙티브 틸트 엔진 (외부 의존성 0)
-// - 히어로(hero): 포커스 게임 연동 2.5D 시네마틱 크로스페이드 백드롭 + 운영 게임 전체(7종) 인터랙티브 3D 캐러셀(레이캐스팅 클릭/호버/스와이프) + 스파크 파티클
-// - 상세 배너(detail): 해당 게임 대표 씬 2.5D 시네마틱 백드롭 + 실제 인게임 갤러리 좌/우 3D 원근 프리뷰 날개
-// - 포트폴리오 월(wall): projects.json 전체 게임 썸네일 2행 교차 3D 파노라마 월 (중앙 텍스트 가독성 비네팅)
-// - UGC 쇼케이스(ugc): #home-ugc-spotlight 인터랙티브 3D 드래그 턴테이블 프리뷰 (추후 .glb 3D 뷰어 확장 훅 지원)
-// - 자동 폴백: WebGL2 미지원·컨텍스트 유실·오프라인 시 기존 CSS 배경/이미지로 무오류 폴백
-// - 접근성·성능: prefers-reduced-motion 정적 1프레임 렌더, IntersectionObserver 유휴 정지, DPR 제한
+// 순수 WebGL2 클린 스튜디오 스테이지 + 물리 인터랙티브 게임 카드 놀이터 & 충돌 스파크 엔진 (외부 의존성 0)
+// - 홈 히어로(hero): 깨끗한 다크 스튜디오 마이크로 도트 무대 + 7종 선명한 물리 게임 카드 놀이터(밀기·던지기·탄성 충돌·클릭 이동) + 충돌 스파크·충격파 링
+// - 상세 배너(detail): 클린 스튜디오 배경 + 좌/우 100% 선명한 인게임 갤러리 3D 프리뷰 날개
+// - 포트폴리오 월(wall): 클린 스튜디오 배경 + 전체 게임 썸네일 2행 3D 파노라마 월
+// - UGC 쇼케이스(ugc): #home-ugc-spotlight 5면 3D 드래그 턴테이블 프리뷰
+// - 폴백·접근성: WebGL2 미지원 시 기존 CSS 배경/이미지로 무오류 폴백, prefers-reduced-motion 정적 1프레임, IntersectionObserver 유휴 정지
 (function () {
     'use strict';
 
@@ -14,7 +13,7 @@
     const isReducedMotion = () => Boolean(REDUCED_MOTION_QUERY && REDUCED_MOTION_QUERY.matches);
     const isFinePointer = () => Boolean(FINE_POINTER_QUERY && FINE_POINTER_QUERY.matches);
 
-    // ---- 경량 4x4 행렬 수학 (Column-major, WebGL 규격) ----
+    // ---- 경량 4x4 행렬 수학 ----
     const mat4Identity = () => {
         const m = new Float32Array(16);
         m[0] = 1; m[5] = 1; m[10] = 1; m[15] = 1;
@@ -84,124 +83,6 @@
         return out;
     };
 
-    const mat4Multiply = (out, a, b) => {
-        for (let c = 0; c < 4; c += 1) {
-            const b0 = b[c * 4];
-            const b1 = b[c * 4 + 1];
-            const b2 = b[c * 4 + 2];
-            const b3 = b[c * 4 + 3];
-            out[c * 4] = a[0] * b0 + a[4] * b1 + a[8] * b2 + a[12] * b3;
-            out[c * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9] * b2 + a[13] * b3;
-            out[c * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
-            out[c * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
-        }
-        return out;
-    };
-
-    const mat4Invert = (out, a) => {
-        const a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3];
-        const a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7];
-        const a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11];
-        const a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
-
-        const b00 = a00 * a11 - a01 * a10;
-        const b01 = a00 * a12 - a02 * a10;
-        const b02 = a00 * a13 - a03 * a10;
-        const b03 = a01 * a12 - a02 * a11;
-        const b04 = a01 * a13 - a03 * a11;
-        const b05 = a02 * a13 - a03 * a12;
-        const b06 = a20 * a31 - a21 * a30;
-        const b07 = a20 * a32 - a22 * a30;
-        const b08 = a20 * a33 - a23 * a30;
-        const b09 = a21 * a32 - a22 * a31;
-        const b10 = a21 * a33 - a23 * a31;
-        const b11 = a22 * a33 - a23 * a32;
-
-        let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
-        if (!det) return null;
-        det = 1.0 / det;
-
-        out[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det;
-        out[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det;
-        out[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det;
-        out[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
-        out[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det;
-        out[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det;
-        out[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det;
-        out[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
-        out[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det;
-        out[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det;
-        out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
-        out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
-        out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
-        out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
-        out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
-        out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
-        return out;
-    };
-
-    const unprojectPoint = (invVP, ndcX, ndcY, ndcZ) => {
-        const x = invVP[0] * ndcX + invVP[4] * ndcY + invVP[8] * ndcZ + invVP[12];
-        const y = invVP[1] * ndcX + invVP[5] * ndcY + invVP[9] * ndcZ + invVP[13];
-        const z = invVP[2] * ndcX + invVP[6] * ndcY + invVP[10] * ndcZ + invVP[14];
-        const w = invVP[3] * ndcX + invVP[7] * ndcY + invVP[11] * ndcZ + invVP[15];
-        const invW = w ? 1.0 / w : 1.0;
-        return [x * invW, y * invW, z * invW];
-    };
-
-    // 모델 행렬(열벡터 0=axisX, 1=axisY, 3=center)과 레이의 정확한 3D 평면 사각형 교차 판정
-    const intersectCardModel = (ro, rd, m) => {
-        const ax = m[0], ay = m[1], az = m[2];
-        const bx = m[4], by = m[5], bz = m[6];
-        const cx = m[12], cy = m[13], cz = m[14];
-
-        let nx = ay * bz - az * by;
-        let ny = az * bx - ax * bz;
-        let nz = ax * by - ay * bx;
-        const nLen = Math.hypot(nx, ny, nz);
-        if (nLen < 1e-6) return null;
-        nx /= nLen; ny /= nLen; nz /= nLen;
-
-        const denom = rd[0] * nx + rd[1] * ny + rd[2] * nz;
-        if (Math.abs(denom) < 1e-5) return null;
-
-        const ox = cx - ro[0];
-        const oy = cy - ro[1];
-        const oz = cz - ro[2];
-        const t = (ox * nx + oy * ny + oz * nz) / denom;
-        if (t <= 0) return null;
-
-        const dx = ro[0] + rd[0] * t - cx;
-        const dy = ro[1] + rd[1] * t - cy;
-        const dz = ro[2] + rd[2] * t - cz;
-
-        const aLenSq = ax * ax + ay * ay + az * az;
-        const bLenSq = bx * bx + by * by + bz * bz;
-        if (aLenSq < 1e-6 || bLenSq < 1e-6) return null;
-
-        const u = (dx * ax + dy * ay + dz * az) / aLenSq;
-        const v = (dx * bx + dy * by + dz * bz) / bLenSq;
-        if (Math.abs(u) <= 0.5 && Math.abs(v) <= 0.5) {
-            return t;
-        }
-        return null;
-    };
-
-    const wrapSignedDelta = (delta, count) => {
-        if (count <= 0) return 0;
-        let d = ((delta % count) + count) % count;
-        if (d > count * 0.5) d -= count;
-        return d;
-    };
-
-    const createRng = (seed) => {
-        let s = seed >>> 0;
-        return () => {
-            s = (s * 1664525 + 1013904223) >>> 0;
-            return s / 4294967296;
-        };
-    };
-
     // ---- WebGL2 헬퍼 ----
     const compileShader = (gl, type, source) => {
         const shader = gl.createShader(type);
@@ -257,20 +138,6 @@
         }
     };
 
-    // 1x1 기본 더미 텍스처 (초기 텍스처 미바인딩 경고 방지)
-    const createFallbackTexture = (gl) => {
-        const tex = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texImage2D(
-            gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0,
-            gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([10, 18, 42, 255])
-        );
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.bindTexture(gl.TEXTURE_2D, null);
-        return tex;
-    };
-
     const createQuadGeometry = (gl) => {
         const vertices = new Float32Array([
             -0.5, -0.5, 0, 0, 1,
@@ -318,11 +185,9 @@
     };
 
     // =========================================================================
-    // GLSL 300 ES 셰이더 소스
+    // GLSL 300 ES: 클린 스튜디오 배경 + 충격파 링 + 충돌 스파크 + 선명한 3D 카드
     // =========================================================================
-
-    // Pass 1: 시네마틱 게임 씬 2.5D 깊이 패럴랙스 + 크로스페이드 백드롭 셰이더
-    const BACKDROP_VS = `#version 300 es
+    const FULLSCREEN_VS = `#version 300 es
         precision highp float;
         out vec2 vUv;
         void main() {
@@ -332,61 +197,16 @@
         }
     `;
 
-    const BACKDROP_FS = `#version 300 es
+    // 깨끗한 다크 스튜디오 캔버스 + 초미세 마이크로 도트 그리드 + 마우스 스포트라이트 + 동적 충격파 링 (최대 4개)
+    const STUDIO_BG_FS = `#version 300 es
         precision highp float;
         in vec2 vUv;
-
-        uniform float uTime;
         uniform vec2 uResolution;
         uniform vec2 uPointer;
-        uniform float uScroll;
+        uniform float uTime;
         uniform float uMode; // 0 = hero, 1 = detail, 2 = wall, 3 = ugc
-
-        uniform sampler2D uTexA;
-        uniform sampler2D uTexB;
-        uniform float uTexAAspect;
-        uniform float uTexBAspect;
-        uniform float uHasTexA;
-        uniform float uHasTexB;
-        uniform float uMix;
-
+        uniform vec4 uRings[4]; // xy = centerUv, z = radius(0..1), w = alpha(0..1)
         out vec4 fragColor;
-
-        vec2 computeCoverUv(vec2 uv, float screenAspect, float texAspect, float zoom, vec2 pan) {
-            // 화면 UV는 하단이 0, 이미지는 상단이 0이므로 Y 반전
-            vec2 cUv = vec2(uv.x, 1.0 - uv.y) - 0.5;
-            if (screenAspect > texAspect) {
-                cUv.y *= texAspect / max(screenAspect, 0.01);
-            } else {
-                cUv.x *= screenAspect / max(texAspect, 0.01);
-            }
-            cUv = cUv / zoom + 0.5 + pan;
-            return clamp(cUv, 0.002, 0.998);
-        }
-
-        // 밝기 기반 2.5D 깊이 패럴랙스 + 9-tap 소프트 시네마 디포커스
-        vec3 sampleCinematicScene(sampler2D tex, float texAspect, float screenAspect, vec2 uv, float blurR, vec2 parallax, float zoom, vec2 drift) {
-            vec2 baseUv = computeCoverUv(uv, screenAspect, texAspect, zoom, drift);
-            vec3 center = texture(tex, baseUv).rgb;
-            float pseudoDepth = dot(center, vec3(0.299, 0.587, 0.114));
-            vec2 shiftedUv = clamp(baseUv + parallax * (0.35 + 0.65 * pseudoDepth), 0.002, 0.998);
-
-            if (blurR <= 0.0005) {
-                return texture(tex, shiftedUv).rgb;
-            }
-
-            vec2 stepUv = vec2(blurR / max(screenAspect, 1.0), blurR);
-            vec3 acc = texture(tex, shiftedUv).rgb * 0.24;
-            acc += texture(tex, clamp(shiftedUv + vec2(stepUv.x, 0.0), 0.002, 0.998)).rgb * 0.11;
-            acc += texture(tex, clamp(shiftedUv - vec2(stepUv.x, 0.0), 0.002, 0.998)).rgb * 0.11;
-            acc += texture(tex, clamp(shiftedUv + vec2(0.0, stepUv.y), 0.002, 0.998)).rgb * 0.11;
-            acc += texture(tex, clamp(shiftedUv - vec2(0.0, stepUv.y), 0.002, 0.998)).rgb * 0.11;
-            acc += texture(tex, clamp(shiftedUv + stepUv * 0.72, 0.002, 0.998)).rgb * 0.08;
-            acc += texture(tex, clamp(shiftedUv - stepUv * 0.72, 0.002, 0.998)).rgb * 0.08;
-            acc += texture(tex, clamp(shiftedUv + vec2(stepUv.x, -stepUv.y) * 0.72, 0.002, 0.998)).rgb * 0.08;
-            acc += texture(tex, clamp(shiftedUv + vec2(-stepUv.x, stepUv.y) * 0.72, 0.002, 0.998)).rgb * 0.08;
-            return acc;
-        }
 
         void main() {
             vec2 uv = vUv;
@@ -394,20 +214,50 @@
             vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
             vec2 ptr = (uPointer - 0.5) * vec2(aspect, 1.0);
 
-            vec3 deepNavy = vec3(0.024, 0.047, 0.118);
-            vec3 royalBlue = vec3(0.082, 0.215, 0.580);
-            vec3 electricCyan = vec3(0.180, 0.700, 0.960);
-            vec3 studioViolet = vec3(0.455, 0.220, 0.880);
+            // 깊고 정돈된 스튜디오 다크 캔버스 (블러·연기 0%)
+            vec3 deepNavy = (uMode > 2.5)
+                ? vec3(0.036, 0.042, 0.105)
+                : vec3(0.024, 0.042, 0.104);
+            vec3 midSlate = (uMode > 2.5)
+                ? vec3(0.095, 0.075, 0.255)
+                : vec3(0.052, 0.108, 0.255);
 
-            // 기본 스튜디오 딥 그라데이션 (텍스처 로드 전/폴백/월 모드 베이스)
-            vec3 baseStudio = mix(deepNavy, royalBlue * 0.58, smoothstep(0.10, 0.95, uv.x * 0.55 + uv.y * 0.45));
-            float ptrGlow = exp(-dot(p - ptr, p - ptr) * 3.6);
-            baseStudio += mix(electricCyan, studioViolet, 0.35) * ptrGlow * 0.15;
+            vec2 stageFocus = (uMode < 0.5) ? vec2(0.24 * aspect, 0.04) : vec2(0.0, 0.10);
+            float stageGlow = exp(-dot(p - stageFocus, p - stageFocus) * 1.45);
+            vec3 col = mix(deepNavy, midSlate, stageGlow * 0.85);
 
+            // 은은한 스튜디오 포인터 라이트
+            float ptrLight = exp(-dot(p - ptr, p - ptr) * 5.2);
+            col += vec3(0.14, 0.44, 0.88) * ptrLight * (uMode < 0.5 ? 0.14 : 0.10);
+
+            // 정교한 마이크로 도트 그리드 (포인터 근처에서만 살짝 밝아짐)
+            if (uMode < 2.5) {
+                vec2 px = uv * uResolution;
+                float cellSize = 32.0;
+                vec2 grid = fract(px / cellSize) - 0.5;
+                float dotDist = length(grid) * cellSize;
+                float dotMask = 1.0 - smoothstep(0.8, 1.65, dotDist);
+                float dotAlpha = 0.055 + ptrLight * 0.22 + stageGlow * 0.04;
+                col += vec3(0.45, 0.78, 1.0) * dotMask * dotAlpha;
+            }
+
+            // 충격파 링 (빈 공간 클릭 · 충격파 버튼 시 선명하게 팽창)
+            for (int i = 0; i < 4; i++) {
+                vec4 ring = uRings[i];
+                if (ring.w > 0.005) {
+                    vec2 d = (uv - ring.xy) * vec2(aspect, 1.0);
+                    float dist = length(d);
+                    float thickness = 0.008 + ring.z * 0.014;
+                    float band = smoothstep(thickness, 0.0, abs(dist - ring.z));
+                    float innerHalo = exp(-abs(dist - ring.z) * 28.0) * 0.35;
+                    vec3 ringCol = mix(vec3(0.22, 0.78, 1.0), vec3(0.85, 0.96, 1.0), band);
+                    col += ringCol * (band * 0.85 + innerHalo) * ring.w;
+                }
+            }
+
+            // UGC 턴테이블 링 디테일
             if (uMode > 2.5) {
-                // Mode 3: UGC 턴테이블 스튜디오 링
-                vec3 ugcBase = mix(vec3(0.042, 0.048, 0.118), vec3(0.18, 0.14, 0.48), smoothstep(0.0, 1.0, uv.y * 0.7 + 0.15));
-                vec3 ro = vec3(ptr.x * 0.25, 1.35, 2.4);
+                vec3 ro = vec3(0.0, 1.35, 2.4);
                 vec3 rd = normalize(vec3(p.x * 1.12, p.y * 1.05 - 0.16, -1.55));
                 if (rd.y < -0.02) {
                     float planeT = (-1.18 - ro.y) / rd.y;
@@ -415,78 +265,56 @@
                         vec3 hit = ro + rd * planeT;
                         float radial = length(hit.xz - vec2(0.0, -2.55));
                         float ring1 = smoothstep(0.055, 0.0, abs(radial - 1.55));
-                        float ring2 = smoothstep(0.04, 0.0, abs(radial - 2.15)) * 0.65;
-                        float innerGlow = exp(-radial * 0.85) * 0.26;
+                        float ring2 = smoothstep(0.04, 0.0, abs(radial - 2.15)) * 0.60;
                         float fade = exp(-planeT * 0.115) * smoothstep(-0.02, -0.18, rd.y);
-                        ugcBase += mix(studioViolet, electricCyan, 0.58) * (ring1 * 0.6 + ring2 * 0.38 + innerGlow) * fade;
+                        col += vec3(0.45, 0.58, 1.0) * (ring1 * 0.52 + ring2 * 0.34) * fade;
                     }
                 }
-                ugcBase += studioViolet * exp(-dot(p - vec2(0.0, 0.15), p - vec2(0.0, 0.15)) * 2.2) * 0.28;
-                fragColor = vec4(ugcBase, 1.0);
-                return;
+                col += vec3(0.46, 0.24, 0.90) * exp(-dot(p - vec2(0.0, 0.15), p - vec2(0.0, 0.15)) * 2.4) * 0.22;
             }
 
-            if (uMode > 1.5) {
-                // Mode 2: Portfolio 3D Wall 백드롭 (3D 썸네일 월 뒤 딥 스튜디오 베이스)
-                float sideGlow = smoothstep(0.15, 0.85, abs(uv.x - 0.5) * 2.0);
-                vec3 col = mix(deepNavy, royalBlue * 0.45, sideGlow * 0.55);
-                col += electricCyan * ptrGlow * 0.12;
-                fragColor = vec4(col, 1.0);
-                return;
-            }
-
-            // Mode 0 (Hero) & Mode 1 (Detail): 실제 게임 씬 2.5D 시네마틱 크로스페이드
-            float zoom = 1.09 + sin(uTime * 0.22) * 0.032;
-            vec2 drift = vec2(sin(uTime * 0.16) * 0.016, cos(uTime * 0.13) * 0.012 + uScroll * 0.025);
-            vec2 parallax = vec2((0.5 - uPointer.x) * 0.036, (uPointer.y - 0.5) * 0.024);
-            float blurR = (uMode < 0.5) ? 0.022 : 0.013;
-
-            vec3 sceneCol = baseStudio;
-            float sceneWeight = 0.0;
-
-            if (uHasTexA > 0.01) {
-                vec3 colA = sampleCinematicScene(uTexA, uTexAAspect, aspect, uv, blurR, parallax, zoom, drift);
-                if (uHasTexB > 0.01 && uMix > 0.001) {
-                    vec3 colB = sampleCinematicScene(uTexB, uTexBAspect, aspect, uv, blurR, parallax, zoom, -drift * 0.7);
-                    sceneCol = mix(colA, colB, clamp(uMix, 0.0, 1.0));
-                } else {
-                    sceneCol = colA;
-                }
-                sceneWeight = uHasTexA;
-            } else if (uHasTexB > 0.01) {
-                sceneCol = sampleCinematicScene(uTexB, uTexBAspect, aspect, uv, blurR, parallax, zoom, drift);
-                sceneWeight = uHasTexB;
-            }
-
-            // 시네마틱 컬러 그레이딩: 게임 본연의 색감을 살리면서 스튜디오 다크 톤과 조화
-            vec3 graded = mix(sceneCol, sceneCol * vec3(0.86, 0.92, 1.06), 0.35);
-            vec3 col = mix(baseStudio, graded, sceneWeight * (uMode < 0.5 ? 0.72 : 0.76));
-
-            if (uMode < 0.5) {
-                // Hero: 좌측 텍스트·통계 가독성 보호 그라데이션 + 우측 게임 세계관 분위기 개방
-                float leftMask = smoothstep(0.76, 0.14, uv.x);
-                col = mix(col, deepNavy * 0.88 + graded * 0.18, leftMask * 0.74);
-                // 상단 풀블리드 헤더·하단 커뮤니티 연결 비네팅
-                float topBottom = smoothstep(0.28, 0.0, uv.y) * 0.55 + smoothstep(0.76, 1.0, uv.y) * 0.38;
-                col = mix(col, deepNavy, topBottom);
-            } else {
-                // Detail: 중앙 텍스트·배지·CTA 가독성을 보호하면서 게임 대표 씬이 살아있는 시네마틱 비네팅
-                float centerSoft = 1.0 - smoothstep(0.08, 0.54, abs(uv.x - 0.5));
-                col = mix(col, deepNavy * 0.80 + graded * 0.28, centerSoft * 0.58);
-                float vertSoft = smoothstep(0.32, 0.0, uv.y) * 0.52 + smoothstep(0.72, 1.0, uv.y) * 0.44;
-                col = mix(col, deepNavy, vertSoft);
-            }
-
-            // 은은한 스튜디오 포인터 라이트 & 시네마틱 가장자리 비네팅
-            col += mix(electricCyan, studioViolet, 0.30) * ptrGlow * 0.10;
-            float edgeVig = smoothstep(1.45, 0.28, length(p * vec2(0.68, 0.95)));
-            col *= mix(0.72, 1.04, edgeVig);
+            // 상하단 이음새 정리 비네팅
+            float seam = smoothstep(0.14, 0.0, uv.y) * 0.30 + smoothstep(0.88, 1.0, uv.y) * 0.22;
+            col = mix(col, deepNavy, seam);
 
             fragColor = vec4(col, 1.0);
         }
     `;
 
-    // Pass 2: 텍스처 3D 게임 씬 카드 (히어로 캐러셀 · 상세 갤러리 날개 · 포트폴리오 월 · UGC 공용)
+    // 충돌·충격파 전용 선명한 WebGL2 스파크 파티클
+    const SPARK_VS = `#version 300 es
+        precision highp float;
+        layout(location = 0) in vec2 aPos;   // NDC (-1..1)
+        layout(location = 1) in vec4 aColor; // rgb + lifeAlpha
+        layout(location = 2) in float aSize;
+
+        uniform float uDpr;
+        out vec4 vColor;
+
+        void main() {
+            vColor = aColor;
+            gl_Position = vec4(aPos, 0.0, 1.0);
+            gl_PointSize = clamp(aSize * uDpr, 2.0, 22.0);
+        }
+    `;
+
+    const SPARK_FS = `#version 300 es
+        precision highp float;
+        in vec4 vColor;
+        out vec4 fragColor;
+
+        void main() {
+            vec2 c = gl_PointCoord - 0.5;
+            float r = length(c);
+            if (r > 0.5) discard;
+            float core = smoothstep(0.24, 0.0, r);
+            float halo = exp(-r * r * 14.0);
+            vec3 col = mix(vColor.rgb, vec3(1.0), core * 0.72);
+            fragColor = vec4(col, (core * 0.85 + halo * 0.65) * vColor.a);
+        }
+    `;
+
+    // 선명한 3D 게임 씬 카드 셰이더 (서브 페이지 상세 갤러리 날개 · 목록/문의 3D 파노라마 월 · UGC 공용)
     const CARD_VS = `#version 300 es
         precision highp float;
         layout(location = 0) in vec3 aPos;
@@ -525,7 +353,7 @@
         uniform vec3 uAccent;
         uniform float uDoubleSided;
         uniform float uHighlight;
-        uniform float uCenterMask; // >0.5 일 때 화면 중앙 텍스트 뒤쪽 자동 디밍(wall 모드)
+        uniform float uCenterMask;
         uniform vec2 uResolution;
 
         out vec4 fragColor;
@@ -543,7 +371,6 @@
             float mask = 1.0 - smoothstep(-0.008, 0.008, d);
             if (mask < 0.01) discard;
 
-            // Cover 방식 UV 크롭
             vec2 texUv = vUv;
             if (uTexAspect > uCardAspect) {
                 float scale = uCardAspect / max(uTexAspect, 0.01);
@@ -564,86 +391,201 @@
 
             vec3 V = normalize(uCamPos - vWorldPos);
             vec3 L = normalize(vec3(0.4 + (uPointer.x - 0.5) * 1.4, 0.65 + (0.5 - uPointer.y) * 1.1, 1.0));
-            float ndl = 0.85 + 0.20 * max(dot(N, L), 0.0);
+            float ndl = 0.88 + 0.16 * max(dot(N, L), 0.0);
             float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.4);
 
             float diag = (vUv.x * 0.85 + vUv.y * 0.55) - (uPointer.x * 0.55 + sin(uTime * 0.55) * 0.14 + 0.35);
-            float sheen = exp(-diag * diag * 42.0) * (0.22 + uHighlight * 0.24);
+            float sheen = exp(-diag * diag * 42.0) * (0.18 + uHighlight * 0.22);
 
-            float borderThickness = 0.028 + uHighlight * 0.012;
-            float borderBand = smoothstep(-borderThickness, -0.010, d) * (1.0 - smoothstep(-0.004, 0.006, d));
-            vec3 borderCol = mix(uAccent, vec3(0.92, 0.98, 1.0), 0.45 + uHighlight * 0.32 + 0.22 * sin(vUv.x * 3.14159 + uTime));
+            float borderBand = smoothstep(-0.028, -0.009, d) * (1.0 - smoothstep(-0.004, 0.006, d));
+            vec3 borderCol = mix(uAccent, vec3(0.92, 0.98, 1.0), 0.48 + 0.22 * sin(vUv.x * 3.14159 + uTime));
 
-            vec3 col = texCol * (ndl + uHighlight * 0.10);
-            col += vec3(0.75, 0.93, 1.0) * sheen;
-            col = mix(col, borderCol, clamp(borderBand * (0.82 + uHighlight * 0.16) + fresnel * (0.20 + uHighlight * 0.18), 0.0, 0.95));
+            vec3 col = texCol * ndl + vec3(0.75, 0.93, 1.0) * sheen;
+            col = mix(col, borderCol, clamp(borderBand * 0.84 + fresnel * 0.18, 0.0, 0.92));
 
             float alpha = mask * uOpacity;
-
-            // 포트폴리오 3D 월 모드: 중앙 텍스트 영역을 은은하게 어둡게 페이드해 가독성 보호
             if (uCenterMask > 0.5) {
                 vec2 screenUv = gl_FragCoord.xy / max(uResolution, vec2(1.0));
                 float distFromCenter = abs(screenUv.x - 0.5);
                 float clearFactor = smoothstep(0.14, 0.36, distFromCenter);
                 float topBottomFade = smoothstep(0.0, 0.16, screenUv.y) * smoothstep(1.0, 0.78, screenUv.y);
-                col = mix(vec3(0.024, 0.047, 0.118), col, mix(0.20, 1.0, clearFactor));
-                alpha *= mix(0.20, 0.94, clearFactor) * mix(0.50, 1.0, topBottomFade);
+                col = mix(vec3(0.024, 0.042, 0.104), col, mix(0.18, 1.0, clearFactor));
+                alpha *= mix(0.18, 0.94, clearFactor) * mix(0.50, 1.0, topBottomFade);
             }
 
             fragColor = vec4(col, alpha);
         }
     `;
 
-    // Pass 3: 절제된 3D 스튜디오 빛 입자 (엠버/스파크)
-    const PARTICLE_VS = `#version 300 es
-        precision highp float;
-        layout(location = 0) in vec4 aSeed; // xyz = pos, w = size
+    // =========================================================================
+    // WebGL2 충돌 스파크 & 충격파 링 이펙트 엔진 (가만히 있을 때 0 노이즈, 상호작용 시 즉각 타격감)
+    // =========================================================================
+    const SPARK_PALETTE = [
+        [0.22, 0.80, 1.00], // Electric Cyan
+        [0.36, 0.58, 1.00], // Brand Blue
+        [0.68, 0.42, 1.00], // Studio Violet
+        [1.00, 0.82, 0.24], // NNN Gold
+        [0.20, 0.90, 0.68]  // Live Emerald
+    ];
 
-        uniform mat4 uView;
-        uniform mat4 uProj;
-        uniform float uTime;
-        uniform float uDpr;
-        uniform vec2 uPointer;
+    const createImpactFxEngine = (gl) => {
+        const MAX_SPARKS = 240;
+        const MAX_RINGS = 4;
 
-        out float vAlpha;
+        const sparkProg = createProgram(gl, SPARK_VS, SPARK_FS);
+        if (!sparkProg) return null;
 
-        void main() {
-            vec3 pos = aSeed.xyz;
-            pos.y += sin(uTime * 0.52 + aSeed.x * 1.7 + aSeed.z) * 0.24;
-            pos.x += cos(uTime * 0.38 + aSeed.y * 1.3) * 0.16 + (uPointer.x - 0.5) * 0.28;
+        const sparks = [];
+        const rings = Array.from({ length: MAX_RINGS }, () => ({ x: 0.5, y: 0.5, radius: 0, alpha: 0, speed: 0.9, active: false }));
+        const ringUniformData = new Float32Array(MAX_RINGS * 4);
+        const vertexData = new Float32Array(MAX_SPARKS * 7); // x, y, r, g, b, a, size
 
-            vec4 viewPos = uView * vec4(pos, 1.0);
-            gl_Position = uProj * viewPos;
+        const vao = gl.createVertexArray();
+        const vbo = gl.createBuffer();
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, vertexData.byteLength, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 28, 0);
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 8);
+        gl.enableVertexAttribArray(2);
+        gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 28, 24);
+        gl.bindVertexArray(null);
 
-            float dist = max(-viewPos.z, 1.0);
-            gl_PointSize = clamp((aSeed.w * 24.0 * uDpr) / dist, 1.5, 18.0);
-            float twinkle = 0.5 + 0.5 * sin(uTime * 1.5 + aSeed.x * 4.1 + aSeed.y * 2.9);
-            vAlpha = twinkle * smoothstep(14.0, 2.5, dist) * 0.58;
-        }
-    `;
+        const uDprLoc = gl.getUniformLocation(sparkProg, 'uDpr');
+        let ringCursor = 0;
 
-    const PARTICLE_FS = `#version 300 es
-        precision highp float;
-        in float vAlpha;
-        uniform vec3 uColor;
-        out vec4 fragColor;
+        const spawnSparks = (nx, ny, count, color, speedScale) => {
+            const mult = speedScale || 1.0;
+            for (let i = 0; i < count; i += 1) {
+                if (sparks.length >= MAX_SPARKS) sparks.shift();
+                const angle = Math.random() * Math.PI * 2;
+                const speed = (0.18 + Math.random() * 0.52) * mult;
+                const col = color || SPARK_PALETTE[i % SPARK_PALETTE.length];
+                const life = 0.34 + Math.random() * 0.34;
+                sparks.push({
+                    x: nx,
+                    y: ny,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    r: col[0],
+                    g: col[1],
+                    b: col[2],
+                    life,
+                    maxLife: life,
+                    size: 4.5 + Math.random() * 6.5
+                });
+            }
+        };
 
-        void main() {
-            vec2 c = gl_PointCoord - 0.5;
-            float r = length(c);
-            if (r > 0.5) discard;
-            float glow = exp(-r * r * 14.0);
-            fragColor = vec4(uColor, glow * vAlpha);
-        }
-    `;
+        const spawnShockwave = (nx, ny, power) => {
+            const ring = rings[ringCursor % MAX_RINGS];
+            ringCursor += 1;
+            ring.x = nx;
+            ring.y = ny;
+            ring.radius = 0.02;
+            ring.alpha = 0.85 * Math.min(power || 1.0, 1.2);
+            ring.speed = 0.88 * (power || 1.0);
+            ring.active = true;
+            spawnSparks(nx, ny, Math.round(24 * (power || 1.0)), null, 1.25 * (power || 1.0));
+        };
+
+        const step = (dt, aspect) => {
+            const safeDt = Math.min(Math.max(dt, 0.004), 0.033);
+            const invAspect = 1.0 / Math.max(aspect, 0.5);
+
+            for (let i = 0; i < MAX_RINGS; i += 1) {
+                const r = rings[i];
+                if (r.active) {
+                    r.radius += r.speed * safeDt;
+                    r.alpha *= Math.pow(0.06, safeDt);
+                    if (r.alpha < 0.008 || r.radius > 1.45) {
+                        r.active = false;
+                        r.alpha = 0;
+                    }
+                }
+                ringUniformData[i * 4] = r.x;
+                ringUniformData[i * 4 + 1] = r.y;
+                ringUniformData[i * 4 + 2] = r.radius;
+                ringUniformData[i * 4 + 3] = r.alpha;
+            }
+
+            const drag = Math.pow(0.08, safeDt);
+            for (let i = sparks.length - 1; i >= 0; i -= 1) {
+                const s = sparks[i];
+                s.life -= safeDt;
+                if (s.life <= 0) {
+                    sparks.splice(i, 1);
+                    continue;
+                }
+                s.x += s.vx * invAspect * safeDt;
+                s.y += s.vy * safeDt;
+                s.vx *= drag;
+                s.vy = s.vy * drag - 0.12 * safeDt;
+            }
+        };
+
+        const renderSparks = (dpr) => {
+            if (sparks.length === 0) return;
+            const count = sparks.length;
+            for (let i = 0; i < count; i += 1) {
+                const s = sparks[i];
+                const t = Math.max(0, s.life / s.maxLife);
+                const off = i * 7;
+                vertexData[off] = s.x * 2.0 - 1.0;
+                vertexData[off + 1] = s.y * 2.0 - 1.0;
+                vertexData[off + 2] = s.r;
+                vertexData[off + 3] = s.g;
+                vertexData[off + 4] = s.b;
+                vertexData[off + 5] = t * t;
+                vertexData[off + 6] = s.size * (0.45 + 0.55 * t);
+            }
+
+            gl.disable(gl.DEPTH_TEST);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+            gl.useProgram(sparkProg);
+            gl.bindVertexArray(vao);
+            gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertexData.subarray(0, count * 7));
+            gl.uniform1f(uDprLoc, dpr);
+            gl.drawArrays(gl.POINTS, 0, count);
+            gl.bindVertexArray(null);
+        };
+
+        const destroy = () => {
+            gl.deleteBuffer(vbo);
+            gl.deleteVertexArray(vao);
+            gl.deleteProgram(sparkProg);
+        };
+
+        return {
+            spawnSparks,
+            spawnShockwave,
+            step,
+            renderSparks,
+            ringUniformData,
+            getActiveFxCount: () => sparks.length + rings.filter((r) => r.active).length,
+            destroy
+        };
+    };
 
     // =========================================================================
-    // 프로젝트 이미지 자동 수집기 (projects.json + ProjectDetailConfigs 연동)
+    // 프로젝트 이미지 자동 수집기
     // =========================================================================
+    const resolveAssetPath = (value) => {
+        if (!value || typeof value !== 'string') return value || '';
+        if (window.NNNUtils && window.NNNUtils.assetPath) return window.NNNUtils.assetPath(value);
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/|\.\.\/|#)/i.test(value)) return value;
+        const base = (document.documentElement && document.documentElement.getAttribute('data-asset-base')) || '';
+        return base + value;
+    };
+
     const loadSortedProjects = (activeOnly) => {
         const loadAll = (window.ProjectManager && ProjectManager.loadProjectsData)
             ? ProjectManager.loadProjectsData().then(() => (ProjectManager.getAll && ProjectManager.getAll()) || [])
-            : fetch('data/projects.json', { cache: 'no-cache' })
+            : fetch(resolveAssetPath('data/projects.json'), { cache: 'no-cache' })
                 .then((res) => (res.ok ? res.json() : { all: [] }))
                 .then((json) => (Array.isArray(json.all) ? json.all : []));
 
@@ -666,7 +608,7 @@
             .catch(() => []);
     };
 
-    const collectDetailProjectAssets = (projectId) => {
+    const collectDetailWingImages = (projectId) => {
         const loader = (window.ProjectManager && ProjectManager.loadProjectsData)
             ? ProjectManager.loadProjectsData().catch(() => null)
             : Promise.resolve(null);
@@ -674,49 +616,549 @@
         return loader.then(() => {
             const configs = window.ProjectDetailConfigs || {};
             const config = projectId ? configs[projectId] : null;
-            const project = (projectId && window.ProjectManager && ProjectManager.getProject)
-                ? ProjectManager.getProject(projectId)
-                : null;
-
-            const mediaImg = (config && config.media && config.media.type !== 'youtube' && config.media.src)
-                ? config.media.src
-                : null;
-            const ogImg = (config && config.seo && config.seo.ogImage) ? config.seo.ogImage : null;
-            const cardImg = (project && project.image) ? project.image : null;
-
-            const backdropUrl = mediaImg || ogImg || cardImg || null;
-
             const seen = new Set();
             const wings = [];
-            const pushUnique = (url) => {
-                if (!url || seen.has(url)) return;
-                seen.add(url);
-                wings.push(url);
-            };
             if (config && Array.isArray(config.gallery)) {
                 config.gallery.forEach((item) => {
-                    if (item && item.src) pushUnique(item.src);
+                    if (item && item.src && !seen.has(item.src)) {
+                        seen.add(item.src);
+                        wings.push(item.src);
+                    }
                 });
             }
-            return {
-                backdropUrl,
-                wingUrls: wings.slice(0, 4)
-            };
+            return wings.slice(0, 4);
         });
     };
 
     const CARD_ACCENTS = [
-        [0.22, 0.74, 0.97], // Electric Cyan
-        [0.55, 0.36, 0.96], // Studio Violet
-        [0.15, 0.52, 0.98], // Brand Blue
-        [0.16, 0.78, 0.62], // Live Emerald
-        [0.95, 0.62, 0.22], // Gold Amber
-        [0.36, 0.66, 1.00], // Sky Blue
-        [0.68, 0.42, 0.98]  // Lavender Glow
+        [0.22, 0.74, 0.97],
+        [0.58, 0.36, 0.98],
+        [0.16, 0.56, 1.00],
+        [0.14, 0.84, 0.62],
+        [0.98, 0.76, 0.16]
     ];
 
     // =========================================================================
-    // 통합 게임 씬 WebGL2 스테이지 (hero | detail | wall)
+    // 홈 히어로 풀폭 물리 인터랙티브 게임 카드 놀이터 (4중 텍스트 보호 · 충돌 스파크 연동)
+    // =========================================================================
+    const createHeroPhysicsPlayground = (heroHost, arenaEl, impactFx) => {
+        if (!arenaEl) return null;
+        const reduced = isReducedMotion();
+        const bodies = [];
+        let topZ = 10;
+        let dragged = null;
+        let resetting = false;
+        let activePointer = null;
+
+        const fabEl = heroHost.querySelector('[data-hero-playground-fab]');
+        const burstBtn = heroHost.querySelector('[data-playground-burst]');
+        const resetBtn = heroHost.querySelector('[data-playground-reset]');
+
+        const getHeroLayoutMetrics = () => {
+            const heroRect = heroHost.getBoundingClientRect();
+            const w = Math.max(heroRect.width || heroHost.clientWidth || 1280, 320);
+            const h = Math.max(heroRect.height || heroHost.clientHeight || 540, 320);
+            const headerEl = document.querySelector('.main-header');
+            const topSafe = (headerEl ? headerEl.offsetHeight : 64) + 14;
+
+            const contentEl = heroHost.querySelector('.hero-content');
+            let safeRect = { left: 24, top: topSafe, right: w * 0.48, bottom: h - 24 };
+            if (contentEl && heroRect.width > 0) {
+                const cRect = contentEl.getBoundingClientRect();
+                safeRect = {
+                    left: Math.max(0, cRect.left - heroRect.left - 18),
+                    top: Math.max(topSafe, cRect.top - heroRect.top - 14),
+                    right: Math.min(w * 0.62, cRect.right - heroRect.left + 26),
+                    bottom: Math.min(h - 12, cRect.bottom - heroRect.top + 18)
+                };
+            }
+
+            const openLeft = Math.min(Math.max(safeRect.right + 14, w * 0.46), Math.max(w - 260, safeRect.right));
+            const openRight = Math.max(openLeft + 240, w - 24);
+            const openTop = topSafe + 12;
+            const openBottom = Math.max(openTop + 240, h - 54);
+            return { w, h, topSafe, safeRect, openLeft, openRight, openTop, openBottom };
+        };
+
+        const computeOverlapRatio = (b, safe) => {
+            const x1 = Math.max(b.x - b.w * 0.5, safe.left);
+            const y1 = Math.max(b.y - b.h * 0.5, safe.top);
+            const x2 = Math.min(b.x + b.w * 0.5, safe.right);
+            const y2 = Math.min(b.y + b.h * 0.5, safe.bottom);
+            if (x2 <= x1 || y2 <= y1) return 0;
+            return Math.min(1, ((x2 - x1) * (y2 - y1)) / Math.max(b.w * b.h, 1));
+        };
+
+        // 초기 배치: 좌측 텍스트와 0% 겹치도록 우측 열린 공간 중앙에 2열 아치 전시
+        const computeHomePositions = (count) => {
+            const m = getHeroLayoutMetrics();
+            const openW = m.openRight - m.openLeft;
+            const openH = m.openBottom - m.openTop;
+            const cardW = Math.min(Math.max(Math.round(openW * 0.285), 124), 178);
+            const cardH = Math.round(cardW * 0.72);
+            const cx = m.openLeft + openW * 0.5;
+            const cy = m.openTop + openH * 0.49;
+
+            const layouts = [
+                { x: cx - cardW * 0.96, y: cy - cardH * 0.56, angle: -0.06 },
+                { x: cx, y: cy - cardH * 0.70, angle: 0.015 },
+                { x: cx + cardW * 0.96, y: cy - cardH * 0.52, angle: 0.07 },
+                { x: cx - cardW * 1.12, y: cy + cardH * 0.54, angle: -0.09 },
+                { x: cx - cardW * 0.37, y: cy + cardH * 0.62, angle: -0.025 },
+                { x: cx + cardW * 0.37, y: cy + cardH * 0.60, angle: 0.035 },
+                { x: cx + cardW * 1.12, y: cy + cardH * 0.50, angle: 0.09 }
+            ];
+            return Array.from({ length: count }, (_, idx) => {
+                const slot = layouts[idx % layouts.length];
+                return {
+                    w: cardW,
+                    h: cardH,
+                    x: Math.min(Math.max(slot.x, m.openLeft + cardW * 0.5), m.w - cardW * 0.5 - 16),
+                    y: Math.min(Math.max(slot.y, m.topSafe + cardH * 0.5), m.h - cardH * 0.5 - 20),
+                    angle: slot.angle
+                };
+            });
+        };
+
+        const emitFxFromHero = (hx, hy, type, color, countOrPower) => {
+            if (!impactFx || reduced) return;
+            const rect = heroHost.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const nx = Math.min(Math.max(hx / rect.width, 0.02), 0.98);
+            const ny = Math.min(Math.max(1.0 - hy / rect.height, 0.02), 0.98);
+            if (type === 'shockwave') {
+                impactFx.spawnShockwave(nx, ny, countOrPower || 1.0);
+            } else {
+                impactFx.spawnSparks(nx, ny, countOrPower || 10, color, 0.95);
+            }
+        };
+
+        const applyDomTransforms = () => {
+            for (let i = 0; i < bodies.length; i += 1) {
+                const b = bodies[i];
+                const left = (b.x - b.w * 0.5).toFixed(1);
+                const top = (b.y - b.h * 0.5).toFixed(1);
+                const deg = (b.angle * (180 / Math.PI)).toFixed(2);
+                const scale = b.scale.toFixed(3);
+                b.el.style.width = `${b.w}px`;
+                b.el.style.height = `${b.h}px`;
+                b.el.style.opacity = b.opacity.toFixed(3);
+                b.el.style.transform = `translate3d(${left}px, ${top}px, 0) rotate(${deg}deg) scale(${scale})`;
+            }
+        };
+
+        const syncCardTranslations = () => {
+            const U = window.NNNUtils;
+            const lang = U && U.getCurrentLanguage ? U.getCurrentLanguage() : (document.documentElement.lang || 'ko');
+            bodies.forEach((b) => {
+                const proj = b.project;
+                const titleEl = b.el.querySelector('.hero-physics-title');
+                const metricEl = b.el.querySelector('.hero-physics-metric');
+                const title = U && U.pickLocalized ? U.pickLocalized(proj.title, lang) : proj.id;
+                if (titleEl) titleEl.textContent = title;
+                b.el.setAttribute('aria-label', title);
+                if (metricEl && proj.metrics && typeof proj.metrics.visits === 'number') {
+                    metricEl.textContent = U ? U.formatMetricValue(proj.metrics.visits, lang) : proj.metrics.visits.toLocaleString();
+                }
+            });
+        };
+
+        const triggerShockwave = (originX, originY, power) => {
+            const m = getHeroLayoutMetrics();
+            const ox = typeof originX === 'number' ? originX : (m.openLeft + m.openRight) * 0.5;
+            const oy = typeof originY === 'number' ? originY : (m.openTop + m.openBottom) * 0.5;
+            const strength = power || 1.0;
+            resetting = false;
+
+            emitFxFromHero(ox, oy, 'shockwave', null, strength);
+
+            for (let i = 0; i < bodies.length; i += 1) {
+                const b = bodies[i];
+                let dx = b.x - ox;
+                let dy = b.y - oy;
+                const dist = Math.hypot(dx, dy) || 1;
+                if (dist < 18) {
+                    const a = (i / Math.max(bodies.length, 1)) * Math.PI * 2;
+                    dx = Math.cos(a);
+                    dy = Math.sin(a);
+                } else {
+                    dx /= dist;
+                    dy /= dist;
+                }
+                const falloff = Math.max(0.32, 1.0 - dist / (m.w * 0.95));
+                const impulse = (680 + Math.random() * 260) * falloff * strength;
+                b.vx += dx * impulse;
+                b.vy += dy * impulse - 70 * strength;
+                b.omega += (Math.random() - 0.5) * 7.2 * strength;
+            }
+        };
+
+        const arrangeCards = () => {
+            const homes = computeHomePositions(bodies.length);
+            bodies.forEach((b, idx) => {
+                b.homeX = homes[idx].x;
+                b.homeY = homes[idx].y;
+                b.homeAngle = homes[idx].angle;
+                b.w = homes[idx].w;
+                b.h = homes[idx].h;
+                b.radius = Math.hypot(b.w, b.h) * 0.34;
+                if (reduced) {
+                    b.x = b.homeX;
+                    b.y = b.homeY;
+                    b.angle = b.homeAngle;
+                    b.opacity = 1;
+                    b.scale = 1;
+                    b.vx = 0;
+                    b.vy = 0;
+                    b.omega = 0;
+                }
+            });
+            resetting = !reduced;
+            if (reduced) applyDomTransforms();
+        };
+
+        const buildCards = (projects) => {
+            arenaEl.innerHTML = '';
+            bodies.length = 0;
+            const U = window.NNNUtils;
+            const lang = U && U.getCurrentLanguage ? U.getCurrentLanguage() : 'ko';
+            const homes = computeHomePositions(projects.length);
+
+            projects.forEach((proj, idx) => {
+                const slot = homes[idx];
+                const el = document.createElement('a');
+                el.className = 'hero-physics-card';
+                el.href = proj.detailPage || 'projects-roblox.html';
+                el.setAttribute('data-cta', 'hero-physics-card');
+                el.setAttribute('data-project-id', proj.id || '');
+                el.setAttribute('data-cta-origin', 'hero-physics-playground');
+                el.setAttribute('draggable', 'false');
+
+                const title = U && U.pickLocalized ? U.pickLocalized(proj.title, lang) : proj.id;
+                const visitText = (proj.metrics && typeof proj.metrics.visits === 'number')
+                    ? (U ? U.formatMetricValue(proj.metrics.visits, lang) : proj.metrics.visits.toLocaleString())
+                    : '';
+                const safeImg = U ? U.escapeHtml(resolveAssetPath(proj.image)) : resolveAssetPath(proj.image);
+                const safeTitle = U ? U.escapeHtml(title) : title;
+                const safeVisit = U ? U.escapeHtml(visitText) : visitText;
+
+                el.setAttribute('aria-label', title);
+                el.innerHTML = `
+                    <div class="hero-physics-media">
+                        <img src="${safeImg}" alt="${safeTitle}" draggable="false" loading="eager" decoding="async">
+                        ${safeVisit ? `<span class="hero-physics-metric">${safeVisit}</span>` : ''}
+                    </div>
+                    <div class="hero-physics-footer">
+                        <span class="hero-physics-title">${safeTitle}</span>
+                        <span class="hero-physics-arrow" aria-hidden="true">&#8599;</span>
+                    </div>
+                `;
+                el.style.zIndex = String(idx + 1);
+                arenaEl.appendChild(el);
+
+                const body = {
+                    project: proj,
+                    el,
+                    x: slot.x,
+                    y: slot.y,
+                    homeX: slot.x,
+                    homeY: slot.y,
+                    homeAngle: slot.angle,
+                    vx: 0,
+                    vy: 0,
+                    angle: slot.angle,
+                    omega: 0,
+                    opacity: 1,
+                    scale: 1,
+                    overlap: 0,
+                    w: slot.w,
+                    h: slot.h,
+                    radius: Math.hypot(slot.w, slot.h) * 0.34,
+                    color: SPARK_PALETTE[idx % SPARK_PALETTE.length],
+                    phase: idx * 1.15,
+                    movedDist: 0,
+                    dragOffsetX: 0,
+                    dragOffsetY: 0,
+                    lastClientX: 0,
+                    lastClientY: 0,
+                    lastMoveTs: 0,
+                    suppressClick: false
+                };
+
+                el.addEventListener('pointerdown', (event) => {
+                    if (event.button !== 0) return;
+                    event.stopPropagation();
+                    resetting = false;
+                    dragged = body;
+                    topZ += 1;
+                    el.style.zIndex = String(topZ);
+                    el.classList.add('is-grabbed');
+                    const rect = heroHost.getBoundingClientRect();
+                    body.dragOffsetX = (event.clientX - rect.left) - body.x;
+                    body.dragOffsetY = (event.clientY - rect.top) - body.y;
+                    body.lastClientX = event.clientX;
+                    body.lastClientY = event.clientY;
+                    body.lastMoveTs = performance.now();
+                    body.movedDist = 0;
+                    body.suppressClick = false;
+                    body.vx = 0;
+                    body.vy = 0;
+                    body.omega = 0;
+                    if (el.setPointerCapture) {
+                        try { el.setPointerCapture(event.pointerId); } catch (_e) { /* 무시 */ }
+                    }
+                });
+
+                el.addEventListener('pointermove', (event) => {
+                    if (dragged !== body) return;
+                    const now = performance.now();
+                    const dtMs = Math.max(now - body.lastMoveTs, 8);
+                    const dx = event.clientX - body.lastClientX;
+                    const dy = event.clientY - body.lastClientY;
+                    body.movedDist += Math.hypot(dx, dy);
+                    body.lastClientX = event.clientX;
+                    body.lastClientY = event.clientY;
+                    body.lastMoveTs = now;
+
+                    const rect = heroHost.getBoundingClientRect();
+                    const m = getHeroLayoutMetrics();
+                    const padX = body.w * 0.45;
+                    const padY = body.h * 0.45;
+                    body.x = Math.min(Math.max((event.clientX - rect.left) - body.dragOffsetX, padX), m.w - padX);
+                    body.y = Math.min(Math.max((event.clientY - rect.top) - body.dragOffsetY, m.topSafe + padY), m.h - padY);
+                    body.vx = Math.min(Math.max((dx / dtMs) * 1000, -1700), 1700);
+                    body.vy = Math.min(Math.max((dy / dtMs) * 1000, -1700), 1700);
+                    body.omega = Math.min(Math.max(dx * 0.08, -6.5), 6.5);
+                    if (reduced) applyDomTransforms();
+                });
+
+                const releaseDrag = () => {
+                    if (dragged !== body) return;
+                    el.classList.remove('is-grabbed');
+                    if (body.movedDist > 8) {
+                        body.suppressClick = true;
+                        if (Math.hypot(body.vx, body.vy) > 260) {
+                            emitFxFromHero(body.x, body.y, 'sparks', body.color, 8);
+                        }
+                    }
+                    dragged = null;
+                };
+                el.addEventListener('pointerup', releaseDrag);
+                el.addEventListener('pointercancel', releaseDrag);
+
+                el.addEventListener('click', (event) => {
+                    if (body.suppressClick) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        body.suppressClick = false;
+                    }
+                });
+
+                bodies.push(body);
+            });
+
+            applyDomTransforms();
+            arenaEl.classList.add('is-ready');
+            if (fabEl) fabEl.classList.add('is-ready');
+        };
+
+        // 히어로 전체 마우스 스치기(Repulsion)
+        const onHeroPointerMove = (event) => {
+            if (reduced || dragged || heroHost.clientWidth < 1024) return;
+            const rect = heroHost.getBoundingClientRect();
+            const hx = event.clientX - rect.left;
+            const hy = event.clientY - rect.top;
+            if (!activePointer) {
+                activePointer = { x: hx, y: hy };
+                return;
+            }
+            const mvx = hx - activePointer.x;
+            const mvy = hy - activePointer.y;
+            activePointer.x = hx;
+            activePointer.y = hy;
+            const speed = Math.hypot(mvx, mvy);
+            if (speed < 2.2) return;
+
+            // 좌측 텍스트·버튼 위를 천천히 움직일 때는 카드를 굳이 흔들지 않음
+            if (event.target && event.target.closest && event.target.closest('.hero-content > *')) return;
+
+            resetting = false;
+            for (let i = 0; i < bodies.length; i += 1) {
+                const b = bodies[i];
+                const dx = b.x - hx;
+                const dy = b.y - hy;
+                const dist = Math.hypot(dx, dy);
+                const hitRange = b.radius + 42;
+                if (dist > 0.1 && dist < hitRange) {
+                    const push = (1.0 - dist / hitRange) * Math.min(speed * 14.5, 340);
+                    b.vx += (dx / dist) * push + mvx * 5.2;
+                    b.vy += (dy / dist) * push + mvy * 5.2;
+                    b.omega += ((dx * mvy - dy * mvx) / Math.max(dist * dist, 900)) * 9.5;
+                }
+            }
+        };
+
+        const onHeroPointerLeave = () => { activePointer = null; };
+
+        heroHost.addEventListener('pointermove', onHeroPointerMove, { passive: true });
+        heroHost.addEventListener('pointerleave', onHeroPointerLeave);
+
+        if (burstBtn) {
+            burstBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                triggerShockwave(null, null, 1.15);
+            });
+        }
+        if (resetBtn) {
+            resetBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                arrangeCards();
+            });
+        }
+
+        const onLang = () => syncCardTranslations();
+        document.addEventListener('languageChanged', onLang);
+
+        const stepPhysics = (dt, timeSec) => {
+            if (bodies.length === 0 || reduced || heroHost.clientWidth < 1024) return;
+            const m = getHeroLayoutMetrics();
+            const safeDt = Math.min(dt, 0.032);
+
+            for (let i = 0; i < bodies.length; i += 1) {
+                const b = bodies[i];
+                const overlap = computeOverlapRatio(b, m.safeRect);
+                b.overlap = overlap;
+
+                // 겹침 구간 자동 디밍 + 미세 축소 (텍스트 뒤를 지날 때 가독성 100% 보호)
+                const targetOpacity = b === dragged ? 1.0 : (1.0 - Math.min(overlap * 1.2, 1.0) * 0.74);
+                const targetScale = b === dragged ? 1.07 : (1.0 - overlap * 0.08);
+                b.opacity += (targetOpacity - b.opacity) * 0.16;
+                b.scale += (targetScale - b.scale) * 0.16;
+
+                if (b === dragged) continue;
+
+                if (resetting) {
+                    b.vx += (b.homeX - b.x) * 14.0 * safeDt;
+                    b.vy += (b.homeY - b.y) * 14.0 * safeDt;
+                    b.omega += (b.homeAngle - b.angle) * 14.0 * safeDt;
+                    b.vx *= 0.84;
+                    b.vy *= 0.84;
+                    b.omega *= 0.82;
+                } else {
+                    b.vy += Math.sin(timeSec * 1.35 + b.phase) * 12.0 * safeDt;
+                    b.vx += Math.cos(timeSec * 1.0 + b.phase) * 8.0 * safeDt;
+
+                    // 소프트 안전지대 자기장: 세게 던질 땐 통과하고, 감속해 텍스트 뒤에 머무르려 하면 우측 여백으로 서서히 복귀
+                    if (overlap > 0.01) {
+                        const speed = Math.hypot(b.vx, b.vy);
+                        const fieldFactor = speed > 360 ? 0.16 : 1.0;
+                        const pushRight = (m.safeRect.right + b.w * 0.55 - b.x);
+                        b.vx += Math.max(pushRight * 3.4, 240) * fieldFactor * safeDt;
+                        const safeMidY = (m.safeRect.top + m.safeRect.bottom) * 0.5;
+                        b.vy += Math.sign(b.y - safeMidY || 1) * 95 * overlap * fieldFactor * safeDt;
+                    }
+
+                    const dragFactor = Math.pow(0.32, safeDt);
+                    b.vx *= dragFactor;
+                    b.vy *= dragFactor;
+                    b.omega *= Math.pow(0.22, safeDt);
+                }
+
+                b.x += b.vx * safeDt;
+                b.y += b.vy * safeDt;
+                b.angle += b.omega * safeDt;
+                b.angle = Math.min(Math.max(b.angle, -0.58), 0.58);
+
+                // 히어로 풀폭 4면 벽 탄성 반발 (상단은 고정 헤더 64px 아래로 안전 제한)
+                const halfW = b.w * 0.48;
+                const halfH = b.h * 0.48;
+                const minX = halfW + 12;
+                const maxX = m.w - halfW - 12;
+                const minY = m.topSafe + halfH;
+                const maxY = m.h - halfH - 14;
+
+                if (b.x < minX) {
+                    if (Math.abs(b.vx) > 200) emitFxFromHero(minX * 0.35, b.y, 'sparks', b.color, 7);
+                    b.x = minX; b.vx = Math.abs(b.vx) * 0.76; b.omega *= -0.7;
+                }
+                if (b.x > maxX) {
+                    if (Math.abs(b.vx) > 200) emitFxFromHero(m.w - halfW * 0.25, b.y, 'sparks', b.color, 7);
+                    b.x = maxX; b.vx = -Math.abs(b.vx) * 0.76; b.omega *= -0.7;
+                }
+                if (b.y < minY) {
+                    if (Math.abs(b.vy) > 200) emitFxFromHero(b.x, m.topSafe + 6, 'sparks', b.color, 7);
+                    b.y = minY; b.vy = Math.abs(b.vy) * 0.76;
+                }
+                if (b.y > maxY) {
+                    if (Math.abs(b.vy) > 200) emitFxFromHero(b.x, m.h - 10, 'sparks', b.color, 7);
+                    b.y = maxY; b.vy = -Math.abs(b.vy) * 0.76;
+                }
+            }
+
+            // 카드 간 탄성 충돌 + 충돌 스파크
+            if (!resetting) {
+                for (let i = 0; i < bodies.length; i += 1) {
+                    for (let j = i + 1; j < bodies.length; j += 1) {
+                        const a = bodies[i];
+                        const b = bodies[j];
+                        const dx = b.x - a.x;
+                        const dy = b.y - a.y;
+                        const dist = Math.hypot(dx, dy) || 0.001;
+                        const minDist = (a.radius + b.radius) * 0.88;
+                        if (dist < minDist) {
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            const overlap = (minDist - dist) * 0.5;
+                            if (a !== dragged) { a.x -= nx * overlap; a.y -= ny * overlap; }
+                            if (b !== dragged) { b.x += nx * overlap; b.y += ny * overlap; }
+
+                            const rvx = b.vx - a.vx;
+                            const rvy = b.vy - a.vy;
+                            const velAlongNormal = rvx * nx + rvy * ny;
+                            if (velAlongNormal < 0) {
+                                const impulse = -1.58 * velAlongNormal * 0.5;
+                                if (a !== dragged) { a.vx -= nx * impulse; a.vy -= ny * impulse; }
+                                if (b !== dragged) { b.vx += nx * impulse; b.vy += ny * impulse; }
+                                if (Math.abs(velAlongNormal) > 120) {
+                                    emitFxFromHero((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, 'sparks', a.color, 10);
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                const settled = bodies.every((b) => Math.hypot(b.homeX - b.x, b.homeY - b.y) < 1.2 && Math.hypot(b.vx, b.vy) < 8);
+                if (settled) resetting = false;
+            }
+
+            applyDomTransforms();
+        };
+
+        return {
+            buildCards,
+            stepPhysics,
+            triggerShockwave,
+            arrangeCards,
+            getState: () => ({
+                count: bodies.length,
+                positions: bodies.map((b) => ({
+                    id: b.project.id,
+                    x: Math.round(b.x),
+                    y: Math.round(b.y),
+                    opacity: Number(b.opacity.toFixed(2)),
+                    overlap: Number(b.overlap.toFixed(2))
+                }))
+            }),
+            destroy: () => {
+                heroHost.removeEventListener('pointermove', onHeroPointerMove);
+                heroHost.removeEventListener('pointerleave', onHeroPointerLeave);
+                document.removeEventListener('languageChanged', onLang);
+            }
+        };
+    };
+
+    // =========================================================================
+    // 통합 WebGL2 클린 스튜디오 스테이지 (hero | detail | wall)
     // =========================================================================
     const createStudioStage = (host, rawPreset) => {
         if (!host || host.dataset.webglMounted === 'true') return null;
@@ -731,10 +1173,17 @@
         const gl = createWebGL2Context(canvas, reduced);
         if (!gl) return null;
 
-        const bgProg = createProgram(gl, BACKDROP_VS, BACKDROP_FS);
-        const cardProg = createProgram(gl, CARD_VS, CARD_FS);
-        const particleProg = createProgram(gl, PARTICLE_VS, PARTICLE_FS);
-        if (!bgProg || !cardProg || !particleProg) {
+        const isHero = mode === 'hero';
+        const isDetail = mode === 'detail';
+        const isWall = mode === 'wall';
+
+        const bgProg = createProgram(gl, FULLSCREEN_VS, STUDIO_BG_FS);
+        const impactFx = createImpactFxEngine(gl);
+        const cardProg = (isDetail || isWall) ? createProgram(gl, CARD_VS, CARD_FS) : null;
+        if (!bgProg || !impactFx || ((isDetail || isWall) && !cardProg)) {
+            if (bgProg) gl.deleteProgram(bgProg);
+            if (impactFx) impactFx.destroy();
+            if (cardProg) gl.deleteProgram(cardProg);
             return null;
         }
 
@@ -742,143 +1191,58 @@
         host.classList.add('has-webgl-stage');
         host.insertBefore(canvas, host.firstChild);
 
-        const isHero = mode === 'hero';
-        const isDetail = mode === 'detail';
-        const isWall = mode === 'wall';
-        const isCompact = window.innerWidth < 768;
-        const particleCount = isHero ? (isCompact ? 28 : 56) : (isCompact ? 14 : 28);
-
-        const fallbackTex = createFallbackTexture(gl);
         const bgVao = gl.createVertexArray();
-        const quadGeo = createQuadGeometry(gl);
-
-        // 카드 VAO
-        const cardVao = gl.createVertexArray();
-        gl.bindVertexArray(cardVao);
-        gl.bindBuffer(gl.ARRAY_BUFFER, quadGeo.vbo);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, quadGeo.ebo);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
-        gl.enableVertexAttribArray(1);
-        gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
-        gl.bindVertexArray(null);
-
-        // 스튜디오 빛 입자 VAO
-        const rng = createRng(isHero ? 20261229 : (isDetail ? 771203 : 441982));
-        const particleData = new Float32Array(particleCount * 4);
-        for (let i = 0; i < particleCount; i += 1) {
-            particleData[i * 4] = -6.0 + rng() * 12.0;
-            particleData[i * 4 + 1] = -2.4 + rng() * 4.8;
-            particleData[i * 4 + 2] = -6.0 + rng() * 6.5;
-            particleData[i * 4 + 3] = 0.65 + rng() * 1.85;
-        }
-        const particleVao = gl.createVertexArray();
-        gl.bindVertexArray(particleVao);
-        const particleBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, particleBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, particleData, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
-        gl.bindVertexArray(null);
-
-        // 유니폼 캐시
         const bgLoc = {
-            time: gl.getUniformLocation(bgProg, 'uTime'),
             resolution: gl.getUniformLocation(bgProg, 'uResolution'),
             pointer: gl.getUniformLocation(bgProg, 'uPointer'),
-            scroll: gl.getUniformLocation(bgProg, 'uScroll'),
+            time: gl.getUniformLocation(bgProg, 'uTime'),
             mode: gl.getUniformLocation(bgProg, 'uMode'),
-            texA: gl.getUniformLocation(bgProg, 'uTexA'),
-            texB: gl.getUniformLocation(bgProg, 'uTexB'),
-            texAAspect: gl.getUniformLocation(bgProg, 'uTexAAspect'),
-            texBAspect: gl.getUniformLocation(bgProg, 'uTexBAspect'),
-            hasTexA: gl.getUniformLocation(bgProg, 'uHasTexA'),
-            hasTexB: gl.getUniformLocation(bgProg, 'uHasTexB'),
-            mix: gl.getUniformLocation(bgProg, 'uMix')
-        };
-        const cardLoc = {
-            model: gl.getUniformLocation(cardProg, 'uModel'),
-            view: gl.getUniformLocation(cardProg, 'uView'),
-            proj: gl.getUniformLocation(cardProg, 'uProj'),
-            tex: gl.getUniformLocation(cardProg, 'uTex'),
-            texAspect: gl.getUniformLocation(cardProg, 'uTexAspect'),
-            cardAspect: gl.getUniformLocation(cardProg, 'uCardAspect'),
-            opacity: gl.getUniformLocation(cardProg, 'uOpacity'),
-            time: gl.getUniformLocation(cardProg, 'uTime'),
-            pointer: gl.getUniformLocation(cardProg, 'uPointer'),
-            camPos: gl.getUniformLocation(cardProg, 'uCamPos'),
-            accent: gl.getUniformLocation(cardProg, 'uAccent'),
-            doubleSided: gl.getUniformLocation(cardProg, 'uDoubleSided'),
-            highlight: gl.getUniformLocation(cardProg, 'uHighlight'),
-            centerMask: gl.getUniformLocation(cardProg, 'uCenterMask'),
-            resolution: gl.getUniformLocation(cardProg, 'uResolution')
-        };
-        const particleLoc = {
-            view: gl.getUniformLocation(particleProg, 'uView'),
-            proj: gl.getUniformLocation(particleProg, 'uProj'),
-            time: gl.getUniformLocation(particleProg, 'uTime'),
-            dpr: gl.getUniformLocation(particleProg, 'uDpr'),
-            pointer: gl.getUniformLocation(particleProg, 'uPointer'),
-            color: gl.getUniformLocation(particleProg, 'uColor')
+            rings: gl.getUniformLocation(bgProg, 'uRings[0]')
         };
 
-        // 시네마틱 2.5D 백드롭 크로스페이드 상태
-        const backdrop = {
-            texA: null,
-            aspectA: 1.6,
-            texB: null,
-            aspectB: 1.6,
-            fadeIn: 0,
-            mix: 0,
-            transitioning: false
-        };
+        let quadGeo = null;
+        let cardVao = null;
+        let cardLoc = null;
+        if (cardProg) {
+            quadGeo = createQuadGeometry(gl);
+            cardVao = gl.createVertexArray();
+            gl.bindVertexArray(cardVao);
+            gl.bindBuffer(gl.ARRAY_BUFFER, quadGeo.vbo);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, quadGeo.ebo);
+            gl.enableVertexAttribArray(0);
+            gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+            gl.enableVertexAttribArray(1);
+            gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
+            gl.bindVertexArray(null);
 
-        const transitionBackdropTo = (nextTex, nextAspect) => {
-            if (!nextTex) return;
-            if (!backdrop.texA) {
-                backdrop.texA = nextTex;
-                backdrop.aspectA = nextAspect || 1.6;
-                backdrop.fadeIn = reduced ? 1.0 : 0.05;
-                backdrop.mix = 0;
-                backdrop.transitioning = false;
-                return;
-            }
-            if (backdrop.texA === nextTex && !backdrop.transitioning) return;
-            if (backdrop.transitioning && backdrop.texB === nextTex) return;
-            if (backdrop.transitioning && backdrop.texB) {
-                backdrop.texA = backdrop.texB;
-                backdrop.aspectA = backdrop.aspectB;
-            }
-            backdrop.texB = nextTex;
-            backdrop.aspectB = nextAspect || 1.6;
-            backdrop.mix = reduced ? 1.0 : 0.0;
-            backdrop.transitioning = !reduced;
-            if (reduced) {
-                backdrop.texA = nextTex;
-                backdrop.aspectA = nextAspect || 1.6;
-                backdrop.texB = null;
-                backdrop.mix = 0;
-            }
-        };
+            cardLoc = {
+                model: gl.getUniformLocation(cardProg, 'uModel'),
+                view: gl.getUniformLocation(cardProg, 'uView'),
+                proj: gl.getUniformLocation(cardProg, 'uProj'),
+                tex: gl.getUniformLocation(cardProg, 'uTex'),
+                texAspect: gl.getUniformLocation(cardProg, 'uTexAspect'),
+                cardAspect: gl.getUniformLocation(cardProg, 'uCardAspect'),
+                opacity: gl.getUniformLocation(cardProg, 'uOpacity'),
+                time: gl.getUniformLocation(cardProg, 'uTime'),
+                pointer: gl.getUniformLocation(cardProg, 'uPointer'),
+                camPos: gl.getUniformLocation(cardProg, 'uCamPos'),
+                accent: gl.getUniformLocation(cardProg, 'uAccent'),
+                doubleSided: gl.getUniformLocation(cardProg, 'uDoubleSided'),
+                highlight: gl.getUniformLocation(cardProg, 'uHighlight'),
+                centerMask: gl.getUniformLocation(cardProg, 'uCenterMask'),
+                resolution: gl.getUniformLocation(cardProg, 'uResolution')
+            };
+        }
 
-        // 모드별 3D 카드 데이터
-        const showcaseItems = []; // hero 7종 캐러셀
-        const detailWings = [];   // detail 좌/우 인게임 갤러리 날개
-        const wallTiles = [];     // wall 포트폴리오 파노라마 타일
-        const ownedTextures = []; // destroy 시 정리할 텍스처 목록
+        const arenaEl = isHero ? host.querySelector('[data-hero-playground]') : null;
+        const playground = isHero ? createHeroPhysicsPlayground(host, arenaEl, impactFx) : null;
 
-        let activeIndex = 0;
-        let carouselPos = 0;
-        let hoveredIndex = -1;
-        let dockHovered = false;
-        let lastInteractionMs = performance.now();
-        let lastRenderedHits = [];
-
+        const detailWings = [];
+        const wallTiles = [];
+        const ownedTextures = [];
         const projMat = mat4Identity();
         const viewMat = mat4Identity();
-        const vpMat = mat4Identity();
-        const invVpMat = mat4Identity();
-        const pointer = { x: 0.65, y: 0.44, tx: 0.65, ty: 0.44 };
+        const pointer = { x: 0.62, y: 0.45, tx: 0.62, ty: 0.45 };
         let width = 1;
         let height = 1;
         let dpr = 1;
@@ -886,209 +1250,76 @@
         let inView = true;
         let destroyed = false;
         let startTime = performance.now();
+        let lastFrameMs = performance.now();
+        let lastRenderMs = 0;
+        let heroCardsRequested = false;
+        let detailWingsRequested = false;
 
-        // 히어로 글래스 HUD DOM 참조
-        const dockEl = isHero ? host.querySelector('[data-hero-showcase-dock]') : null;
-        const dockCounterEl = dockEl ? dockEl.querySelector('[data-hero-showcase-counter]') : null;
-        const dockTitleEl = dockEl ? dockEl.querySelector('[data-hero-showcase-title]') : null;
-        const dockMetaEl = dockEl ? dockEl.querySelector('[data-hero-showcase-meta]') : null;
-        const dockLinkEl = dockEl ? dockEl.querySelector('[data-hero-showcase-link]') : null;
-        const dockDotsEl = dockEl ? dockEl.querySelector('[data-hero-showcase-dots]') : null;
-        const dockPrevBtn = dockEl ? dockEl.querySelector('[data-hero-showcase-prev]') : null;
-        const dockNextBtn = dockEl ? dockEl.querySelector('[data-hero-showcase-next]') : null;
-
-        const syncShowcaseHud = () => {
-            if (!isHero || !dockEl || showcaseItems.length === 0) return;
-            const U = window.NNNUtils;
-            const lang = U && U.getCurrentLanguage ? U.getCurrentLanguage() : (document.documentElement.lang || 'ko');
-            const current = showcaseItems[activeIndex] || showcaseItems[0];
-            if (!current || !current.project) return;
-            const proj = current.project;
-            const title = U && U.pickLocalized ? U.pickLocalized(proj.title, lang) : (proj.id || '');
-            const metrics = proj.metrics || {};
-
-            if (dockCounterEl) dockCounterEl.textContent = `${activeIndex + 1} / ${showcaseItems.length}`;
-            if (dockTitleEl) dockTitleEl.textContent = title;
-            if (dockMetaEl) {
-                const parts = [];
-                if (typeof metrics.visits === 'number') {
-                    const visitLabel = U ? U.t(lang, 'metric_visits', 'Visits') : 'Visits';
-                    const visitVal = U ? U.formatMetricValue(metrics.visits, lang) : metrics.visits.toLocaleString();
-                    parts.push(`${visitLabel} ${visitVal}`);
-                }
-                if (typeof metrics.likeRatio === 'number') {
-                    const likeLabel = U ? U.t(lang, 'metric_like', 'Like') : 'Like';
-                    const pct = Math.round(metrics.likeRatio * 1000) / 10;
-                    parts.push(`${likeLabel} ${pct}%`);
-                }
-                dockMetaEl.textContent = parts.join(' · ');
-            }
-            if (dockLinkEl) {
-                dockLinkEl.setAttribute('href', proj.detailPage || 'projects-roblox.html');
-                dockLinkEl.setAttribute('data-project-id', proj.id || '');
-            }
-            if (dockDotsEl) {
-                dockDotsEl.querySelectorAll('.hero-showcase-dot').forEach((dot, idx) => {
-                    const isActive = idx === activeIndex;
-                    dot.classList.toggle('is-active', isActive);
-                    dot.setAttribute('aria-current', isActive ? 'true' : 'false');
-                    const itemProj = showcaseItems[idx] && showcaseItems[idx].project;
-                    if (itemProj && U && U.pickLocalized) {
-                        dot.setAttribute('aria-label', U.pickLocalized(itemProj.title, lang));
-                    }
-                });
-            }
-        };
-
-        let renderFrame = () => {};
-
-        const setActiveIndex = (nextIndex) => {
-            const count = showcaseItems.length;
-            if (count === 0) return;
-            activeIndex = ((nextIndex % count) + count) % count;
-            lastInteractionMs = performance.now();
-            if (reduced) carouselPos = activeIndex;
-            const targetItem = showcaseItems[activeIndex];
-            if (targetItem && targetItem.tex) {
-                transitionBackdropTo(targetItem.tex, targetItem.aspect);
-            }
-            syncShowcaseHud();
-            if (reduced) renderFrame(3.8);
-        };
-
-        const stepCarousel = (delta) => setActiveIndex(activeIndex + delta);
-
-        const buildShowcaseDots = () => {
-            if (!dockDotsEl) return;
-            dockDotsEl.innerHTML = '';
-            const U = window.NNNUtils;
-            const lang = U && U.getCurrentLanguage ? U.getCurrentLanguage() : 'ko';
-            showcaseItems.forEach((item, idx) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'hero-showcase-dot' + (idx === activeIndex ? ' is-active' : '');
-                btn.setAttribute('aria-current', idx === activeIndex ? 'true' : 'false');
-                btn.setAttribute('aria-label', (U && U.pickLocalized) ? U.pickLocalized(item.project.title, lang) : `Game ${idx + 1}`);
-                btn.addEventListener('click', () => setActiveIndex(idx));
-                dockDotsEl.appendChild(btn);
-            });
-        };
+        const isDesktopStage = () => (host.clientWidth || window.innerWidth) >= 1024;
 
         const resize = () => {
             if (destroyed || gl.isContextLost()) return;
             const rect = host.getBoundingClientRect();
             const cssW = Math.max(1, Math.round(rect.width));
             const cssH = Math.max(1, Math.round(rect.height));
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const nextW = Math.max(1, Math.round(cssW * dpr));
-            const nextH = Math.max(1, Math.round(cssH * dpr));
-            if (canvas.width !== nextW || canvas.height !== nextH) {
-                canvas.width = nextW;
-                canvas.height = nextH;
+            dpr = Math.min(window.devicePixelRatio || 1, isDesktopStage() ? 2 : 1.5);
+            width = Math.max(1, Math.round(cssW * dpr));
+            height = Math.max(1, Math.round(cssH * dpr));
+            if (canvas.width !== width || canvas.height !== height) {
+                canvas.width = width;
+                canvas.height = height;
             }
-            width = nextW;
-            height = nextH;
             gl.viewport(0, 0, width, height);
-            mat4Perspective(projMat, (isHero ? 44 : 46) * (Math.PI / 180), width / height, 0.1, 45.0);
+            mat4Perspective(projMat, 46 * (Math.PI / 180), width / height, 0.1, 45.0);
         };
 
-        renderFrame = (timeSec) => {
+        const renderFrame = (timeSec, dt) => {
             if (destroyed || gl.isContextLost()) return;
 
-            pointer.x += (pointer.tx - pointer.x) * (reduced ? 1 : 0.06);
-            pointer.y += (pointer.ty - pointer.y) * (reduced ? 1 : 0.06);
+            pointer.x += (pointer.tx - pointer.x) * (reduced ? 1 : 0.10);
+            pointer.y += (pointer.ty - pointer.y) * (reduced ? 1 : 0.10);
 
-            // 백드롭 페이드인 & 크로스페이드 갱신
-            if (backdrop.texA) {
-                backdrop.fadeIn = reduced ? 1.0 : Math.min(1.0, backdrop.fadeIn + 0.035);
-            }
-            if (backdrop.transitioning && backdrop.texB) {
-                backdrop.mix = Math.min(1.0, backdrop.mix + 0.028);
-                if (backdrop.mix >= 1.0) {
-                    backdrop.texA = backdrop.texB;
-                    backdrop.aspectA = backdrop.aspectB;
-                    backdrop.texB = null;
-                    backdrop.mix = 0;
-                    backdrop.transitioning = false;
-                }
+            const aspect = width / Math.max(height, 1);
+            if (!reduced) {
+                impactFx.step(dt, aspect);
             }
 
-            // 히어로 7종 3D 캐러셀 자동 순환 (호버·조작 중이 아닐 때 6초 간격)
-            const nowMs = performance.now();
-            const showHeroCards = isHero && host.clientWidth >= 1024 && showcaseItems.length > 0;
-            if (showHeroCards && !reduced && hoveredIndex === -1 && !dockHovered && (nowMs - lastInteractionMs) > 6000) {
-                stepCarousel(1);
-            }
-
-            if (isHero && showcaseItems.length > 0) {
-                const count = showcaseItems.length;
-                if (reduced) {
-                    carouselPos = activeIndex;
-                } else {
-                    const delta = wrapSignedDelta(activeIndex - carouselPos, count);
-                    carouselPos += delta * 0.11;
-                    if (Math.abs(delta) < 0.001) carouselPos = activeIndex;
-                    carouselPos = ((carouselPos % count) + count) % count;
-                }
-            }
-
-            const scrollRatio = Math.min(Math.max(window.scrollY / Math.max(window.innerHeight, 1), 0), 1.5);
-            const camX = (pointer.x - 0.5) * (isHero ? 0.44 : 0.30);
-            const camY = (0.5 - pointer.y) * (isHero ? 0.24 : 0.16) - scrollRatio * 0.20;
-            const camZ = isHero ? 5.65 : 5.4;
-            const eye = [camX, camY, camZ];
-            mat4LookAt(viewMat, eye, [0, -scrollRatio * 0.12, -1.2], [0, 1, 0]);
-            mat4Multiply(vpMat, projMat, viewMat);
-            mat4Invert(invVpMat, vpMat);
-
-            gl.clearColor(0.024, 0.047, 0.118, 1.0);
+            // Pass 1: 클린 스튜디오 배경 + 마이크로 도트 + 충격파 링
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, width, height);
+            gl.clearColor(0.024, 0.042, 0.104, 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-            // Pass 1: 시네마틱 게임 씬 2.5D 백드롭 (크로스페이드 지원)
             gl.disable(gl.DEPTH_TEST);
             gl.disable(gl.BLEND);
             gl.useProgram(bgProg);
             gl.bindVertexArray(bgVao);
-            gl.activeTexture(gl.TEXTURE0);
-            gl.bindTexture(gl.TEXTURE_2D, backdrop.texA || fallbackTex);
-            gl.uniform1i(bgLoc.texA, 0);
-            gl.activeTexture(gl.TEXTURE1);
-            gl.bindTexture(gl.TEXTURE_2D, backdrop.texB || fallbackTex);
-            gl.uniform1i(bgLoc.texB, 1);
-            gl.uniform1f(bgLoc.texAAspect, backdrop.aspectA);
-            gl.uniform1f(bgLoc.texBAspect, backdrop.aspectB);
-            gl.uniform1f(bgLoc.hasTexA, backdrop.texA ? backdrop.fadeIn : 0.0);
-            gl.uniform1f(bgLoc.hasTexB, backdrop.texB ? 1.0 : 0.0);
-            gl.uniform1f(bgLoc.mix, backdrop.mix);
-            gl.uniform1f(bgLoc.time, timeSec);
             gl.uniform2f(bgLoc.resolution, width, height);
-            gl.uniform2f(bgLoc.pointer, pointer.x, pointer.y);
-            gl.uniform1f(bgLoc.scroll, scrollRatio);
+            gl.uniform2f(bgLoc.pointer, pointer.x, 1.0 - pointer.y);
+            gl.uniform1f(bgLoc.time, timeSec);
             gl.uniform1f(bgLoc.mode, isHero ? 0.0 : (isDetail ? 1.0 : 2.0));
+            gl.uniform4fv(bgLoc.rings, impactFx.ringUniformData);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
+            gl.bindVertexArray(null);
 
-            // Pass 2: 모드별 실제 게임 썸네일/갤러리 3D 카드 레이어
-            gl.enable(gl.DEPTH_TEST);
-            gl.depthMask(true);
-            gl.disable(gl.CULL_FACE);
-            gl.enable(gl.BLEND);
-            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+            // 홈 히어로 물리 카드 스텝 (데스크톱 >=1024px 에서만 실행)
+            if (playground && isDesktopStage()) {
+                playground.stepPhysics(dt, timeSec);
+            }
 
-            const drawCard = (poseMat, tex, texAspect, cardAspect, opacity, accent, highlight, centerMask) => {
-                gl.activeTexture(gl.TEXTURE0);
-                gl.bindTexture(gl.TEXTURE_2D, tex);
-                gl.uniform1i(cardLoc.tex, 0);
-                gl.uniformMatrix4fv(cardLoc.model, false, poseMat);
-                gl.uniform1f(cardLoc.texAspect, texAspect);
-                gl.uniform1f(cardLoc.cardAspect, cardAspect);
-                gl.uniform1f(cardLoc.opacity, opacity);
-                gl.uniform3f(cardLoc.accent, accent[0], accent[1], accent[2]);
-                gl.uniform1f(cardLoc.highlight, highlight);
-                gl.uniform1f(cardLoc.centerMask, centerMask);
-                gl.drawElements(gl.TRIANGLES, quadGeo.indexCount, gl.UNSIGNED_SHORT, 0);
-            };
+            // Pass 2: 서브 페이지 선명한 3D 게임 씬 카드 레이어
+            if (cardProg && cardLoc && ((isDetail && host.clientWidth >= 1024 && detailWings.length >= 2) || (isWall && wallTiles.length > 0))) {
+                const camX = (pointer.x - 0.5) * 0.26;
+                const camY = (0.5 - pointer.y) * 0.14;
+                const camZ = 5.4;
+                const eye = [camX, camY, camZ];
+                mat4LookAt(viewMat, eye, [0, 0, -1.2], [0, 1, 0]);
 
-            const setupCardProgram = () => {
+                gl.enable(gl.DEPTH_TEST);
+                gl.depthMask(true);
+                gl.disable(gl.CULL_FACE);
+                gl.enable(gl.BLEND);
+                gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
                 gl.useProgram(cardProg);
                 gl.bindVertexArray(cardVao);
                 gl.uniformMatrix4fv(cardLoc.view, false, viewMat);
@@ -1098,233 +1329,96 @@
                 gl.uniform3f(cardLoc.camPos, eye[0], eye[1], eye[2]);
                 gl.uniform1f(cardLoc.doubleSided, 0.0);
                 gl.uniform2f(cardLoc.resolution, width, height);
-            };
 
-            lastRenderedHits = [];
+                const drawCard = (poseMat, tex, texAspect, cardAspect, opacity, accent, highlight, centerMask) => {
+                    gl.activeTexture(gl.TEXTURE0);
+                    gl.bindTexture(gl.TEXTURE_2D, tex);
+                    gl.uniform1i(cardLoc.tex, 0);
+                    gl.uniformMatrix4fv(cardLoc.model, false, poseMat);
+                    gl.uniform1f(cardLoc.texAspect, texAspect);
+                    gl.uniform1f(cardLoc.cardAspect, cardAspect);
+                    gl.uniform1f(cardLoc.opacity, opacity);
+                    gl.uniform3f(cardLoc.accent, accent[0], accent[1], accent[2]);
+                    gl.uniform1f(cardLoc.highlight, highlight);
+                    gl.uniform1f(cardLoc.centerMask, centerMask);
+                    gl.drawElements(gl.TRIANGLES, quadGeo.indexCount, gl.UNSIGNED_SHORT, 0);
+                };
 
-            if (showHeroCards) {
-                // Mode A: 홈 히어로 운영 게임 7종 3D 인터랙티브 캐러셀
-                setupCardProgram();
-                const count = showcaseItems.length;
-                const aspectShift = Math.min(Math.max((width / height - 1.6) * 0.50, -0.20), 0.42);
-                const visibleCards = [];
-
-                for (let idx = 0; idx < count; idx += 1) {
-                    const item = showcaseItems[idx];
-                    if (!item || !item.tex) continue;
-
-                    const d = wrapSignedDelta(idx - carouselPos, count);
-                    const ad = Math.abs(d);
-                    if (ad > 1.65) {
-                        item.hover *= 0.8;
-                        continue;
+                if (isDetail) {
+                    const halfH = Math.tan(23 * Math.PI / 180) * (camZ - (-0.52));
+                    const halfW = halfH * aspect;
+                    const mainX = halfW * 0.77;
+                    const subX = halfW * 0.94;
+                    const mainW = Math.min(Math.max(halfW * 0.25, 1.75), 2.35);
+                    const mainH = mainW * 0.59;
+                    const subW = mainW * 0.84;
+                    const subH = subW * 0.59;
+                    const wingLayout = [
+                        { x: -mainX, y: -0.26, z: -0.52, w: mainW, h: mainH, ry: 0.34, rx: 0.04, rz: -0.02, op: 0.92 },
+                        { x: mainX, y: -0.26, z: -0.52, w: mainW, h: mainH, ry: -0.34, rx: 0.04, rz: 0.02, op: 0.92 },
+                        { x: -subX, y: 0.58, z: -1.42, w: subW, h: subH, ry: 0.42, rx: 0.07, rz: 0.03, op: 0.72 },
+                        { x: subX, y: 0.58, z: -1.42, w: subW, h: subH, ry: -0.42, rx: 0.07, rz: -0.03, op: 0.72 }
+                    ];
+                    const drawOrder = [2, 3, 0, 1];
+                    for (let k = 0; k < drawOrder.length; k += 1) {
+                        const idx = drawOrder[k];
+                        const item = detailWings[idx];
+                        const slot = wingLayout[idx];
+                        if (!item || !item.tex || !slot) continue;
+                        item.fade = reduced ? 1.0 : Math.min(1.0, item.fade + 0.05);
+                        const bobY = Math.sin(timeSec * 0.72 + item.phase) * 0.07;
+                        const poseMat = mat4Identity();
+                        mat4Model(
+                            poseMat,
+                            slot.x,
+                            slot.y + bobY,
+                            slot.z,
+                            slot.rx + (pointer.y - 0.5) * 0.08,
+                            slot.ry + (pointer.x - 0.5) * 0.14,
+                            slot.rz,
+                            slot.w,
+                            slot.h,
+                            1.0
+                        );
+                        drawCard(poseMat, item.tex, item.aspect, slot.w / slot.h, slot.op * item.fade, item.accent, 0.25, 0.0);
                     }
-
-                    const isHovered = idx === hoveredIndex;
-                    item.hover += ((isHovered ? 1.0 : 0.0) - item.hover) * (reduced ? 1 : 0.16);
-                    item.fade = reduced ? 1.0 : Math.min(1.0, item.fade + 0.05);
-
-                    const focus = Math.max(0, 1.0 - ad);
-                    const arcX = (1.0 - Math.cos(Math.min(ad, 1.5) * Math.PI * 0.5)) * 1.18;
-                    const baseX = 1.60 + arcX + (d < 0 ? 0.12 : 0) + aspectShift;
-                    const baseY = 0.62 + d * 0.56;
-                    const baseZ = 0.66 - Math.min(ad, 1.6) * 1.12;
-
-                    const hoverBoostZ = item.hover * (focus > 0.5 ? 0.28 : 0.22);
-                    const bobY = Math.sin(timeSec * 0.9 + item.phase) * (0.065 + (1 - focus) * 0.025) * (1 - item.hover * 0.65);
-
-                    const baseScale = (1.0 - Math.min(ad, 1.3) * 0.22) * (1.0 + item.hover * 0.065);
-                    const cardW = 2.02 * baseScale;
-                    const cardH = 1.20 * baseScale;
-
-                    const baseRy = -0.22 - Math.min(ad, 1.2) * 0.12 + (d < 0 ? 0.08 : 0);
-                    const hoverRy = baseRy * (1.0 - item.hover * 0.72) + (-0.05) * (item.hover * 0.72);
-                    const rotY = hoverRy + (pointer.x - 0.5) * 0.18 + Math.sin(timeSec * 0.45 + item.phase) * 0.035;
-                    const rotX = d * 0.055 + (pointer.y - 0.5) * 0.11 * (1 - item.hover * 0.4);
-                    const rotZ = d * 0.025 * (1 - item.hover * 0.6);
-
-                    const baseAlpha = ad <= 1.0
-                        ? (0.98 - ad * 0.14)
-                        : Math.max(0, 0.84 * (1.0 - (ad - 1.0) / 0.65));
-                    const opacity = Math.min(0.99, (baseAlpha + item.hover * 0.14) * item.fade);
-
-                    const poseMat = mat4Identity();
-                    mat4Model(
-                        poseMat,
-                        baseX - item.hover * 0.08,
-                        baseY + bobY,
-                        baseZ + hoverBoostZ,
-                        rotX,
-                        rotY,
-                        rotZ,
-                        cardW,
-                        cardH,
-                        1.0
-                    );
-
-                    visibleCards.push({
-                        index: idx,
-                        item,
-                        z: baseZ + hoverBoostZ,
-                        cardW,
-                        cardH,
-                        opacity,
-                        highlight: Math.min(1.0, focus * 0.35 + item.hover * 0.85),
-                        poseMat
-                    });
+                } else if (isWall) {
+                    const tileW = aspect > 2.6 ? 2.86 : 2.35;
+                    const tileH = tileW * 0.58;
+                    const spacingX = tileW + 0.34;
+                    const rowCount = 10;
+                    const totalRowSpan = rowCount * spacingX;
+                    for (let i = 0; i < wallTiles.length; i += 1) {
+                        const tile = wallTiles[i];
+                        if (!tile || !tile.tex) continue;
+                        tile.fade = reduced ? 1.0 : Math.min(1.0, tile.fade + 0.045);
+                        const dir = tile.row === 0 ? -1 : 1;
+                        const speed = reduced ? 0 : 0.24;
+                        let x = tile.colOffset * spacingX + dir * timeSec * speed;
+                        x = ((x + totalRowSpan * 0.5) % totalRowSpan + totalRowSpan) % totalRowSpan - totalRowSpan * 0.5;
+                        const y = tile.row === 0 ? 0.72 : -0.82;
+                        const z = -1.65 - Math.min(Math.abs(x) * 0.035, 0.55);
+                        const poseMat = mat4Identity();
+                        mat4Model(
+                            poseMat,
+                            x,
+                            y,
+                            z,
+                            -0.10 + (pointer.y - 0.5) * 0.08,
+                            -x * 0.032 + (pointer.x - 0.5) * 0.14,
+                            0,
+                            tileW,
+                            tileH,
+                            1.0
+                        );
+                        drawCard(poseMat, tile.tex, tile.aspect, tileW / tileH, 0.94 * tile.fade, tile.accent, 0.15, 1.0);
+                    }
                 }
-
-                visibleCards.sort((a, b) => a.z - b.z);
-                for (let i = 0; i < visibleCards.length; i += 1) {
-                    const card = visibleCards[i];
-                    drawCard(
-                        card.poseMat,
-                        card.item.tex,
-                        card.item.aspect,
-                        card.cardW / card.cardH,
-                        card.opacity,
-                        card.item.accent,
-                        card.highlight,
-                        0.0
-                    );
-                    lastRenderedHits.push({ index: card.index, model: card.poseMat });
-                }
-            } else if (isDetail && host.clientWidth >= 1024 && detailWings.length >= 2) {
-                // Mode B: 상세 페이지 좌/우 실제 인게임 갤러리 3D 프리뷰 날개 (중앙 텍스트 영역 완전 회피)
-                setupCardProgram();
-                const screenAspect = width / Math.max(height, 1);
-                const halfH = Math.tan(23 * Math.PI / 180) * (camZ - (-0.52));
-                const halfW = halfH * screenAspect;
-                const mainX = halfW * 0.77;
-                const subX = halfW * 0.94;
-                const mainW = Math.min(Math.max(halfW * 0.25, 1.75), 2.35);
-                const mainH = mainW * 0.59;
-                const subW = mainW * 0.84;
-                const subH = subW * 0.59;
-                const wingLayout = [
-                    { x: -mainX, y: -0.26, z: -0.52, w: mainW, h: mainH, ry: 0.34, rx: 0.04, rz: -0.02, op: 0.90 },
-                    { x: mainX, y: -0.26, z: -0.52, w: mainW, h: mainH, ry: -0.34, rx: 0.04, rz: 0.02, op: 0.90 },
-                    { x: -subX, y: 0.58, z: -1.42, w: subW, h: subH, ry: 0.42, rx: 0.07, rz: 0.03, op: 0.68 },
-                    { x: subX, y: 0.58, z: -1.42, w: subW, h: subH, ry: -0.42, rx: 0.07, rz: -0.03, op: 0.68 }
-                ];
-
-                const drawOrder = [2, 3, 0, 1];
-                for (let k = 0; k < drawOrder.length; k += 1) {
-                    const idx = drawOrder[k];
-                    const item = detailWings[idx];
-                    const slot = wingLayout[idx];
-                    if (!item || !item.tex || !slot) continue;
-                    item.fade = reduced ? 1.0 : Math.min(1.0, item.fade + 0.045);
-
-                    const bobY = Math.sin(timeSec * 0.72 + item.phase) * 0.08;
-                    const rotY = slot.ry + (pointer.x - 0.5) * 0.16;
-                    const rotX = slot.rx + (pointer.y - 0.5) * 0.09;
-                    const poseMat = mat4Identity();
-                    mat4Model(poseMat, slot.x, slot.y + bobY, slot.z, rotX, rotY, slot.rz, slot.w, slot.h, 1.0);
-
-                    drawCard(
-                        poseMat,
-                        item.tex,
-                        item.aspect,
-                        slot.w / slot.h,
-                        slot.op * item.fade,
-                        item.accent,
-                        0.26,
-                        0.0
-                    );
-                }
-            } else if (isWall && wallTiles.length > 0) {
-                // Mode C: 프로젝트 목록·문의 배너 2행 3D 게임 포트폴리오 파노라마 월 (화면 좌우 풀스팬)
-                setupCardProgram();
-                const screenAspect = width / Math.max(height, 1);
-                const tileW = screenAspect > 2.6 ? 2.86 : 2.35;
-                const tileH = tileW * 0.58;
-                const spacingX = tileW + 0.34;
-                const rowCount = 10;
-                const totalRowSpan = rowCount * spacingX;
-
-                for (let i = 0; i < wallTiles.length; i += 1) {
-                    const tile = wallTiles[i];
-                    if (!tile || !tile.tex) continue;
-                    tile.fade = reduced ? 1.0 : Math.min(1.0, tile.fade + 0.04);
-
-                    const dir = tile.row === 0 ? -1 : 1;
-                    const speed = reduced ? 0 : 0.24;
-                    let x = tile.colOffset * spacingX + dir * timeSec * speed;
-                    x = ((x + totalRowSpan * 0.5) % totalRowSpan + totalRowSpan) % totalRowSpan - totalRowSpan * 0.5;
-
-                    const y = tile.row === 0 ? 0.72 : -0.82;
-                    const z = -1.65 - Math.min(Math.abs(x) * 0.035, 0.55);
-                    const ry = -x * 0.032 + (pointer.x - 0.5) * 0.14;
-                    const rx = -0.10 + (pointer.y - 0.5) * 0.08;
-
-                    const poseMat = mat4Identity();
-                    mat4Model(poseMat, x, y, z, rx, ry, 0, tileW, tileH, 1.0);
-
-                    drawCard(
-                        poseMat,
-                        tile.tex,
-                        tile.aspect,
-                        tileW / tileH,
-                        0.94 * tile.fade,
-                        tile.accent,
-                        0.15,
-                        1.0
-                    );
-                }
+                gl.bindVertexArray(null);
             }
 
-            // Pass 3: 절제된 3D 빛 입자
-            gl.depthMask(false);
-            gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-            gl.useProgram(particleProg);
-            gl.bindVertexArray(particleVao);
-            gl.uniformMatrix4fv(particleLoc.view, false, viewMat);
-            gl.uniformMatrix4fv(particleLoc.proj, false, projMat);
-            gl.uniform1f(particleLoc.time, timeSec);
-            gl.uniform1f(particleLoc.dpr, dpr);
-            gl.uniform2f(particleLoc.pointer, pointer.x, pointer.y);
-            gl.uniform3f(particleLoc.color, 0.56, 0.88, 1.0);
-            gl.drawArrays(gl.POINTS, 0, particleCount);
-            gl.depthMask(true);
-            gl.bindVertexArray(null);
-        };
-
-        // 3D 레이캐스팅 (히어로 캐러셀 전용)
-        const pickCardAtClientPos = (clientX, clientY) => {
-            if (!isHero || host.clientWidth < 1024 || lastRenderedHits.length === 0) return -1;
-            const rect = host.getBoundingClientRect();
-            if (rect.width <= 0 || rect.height <= 0) return -1;
-            const nx = (clientX - rect.left) / rect.width;
-            const ny = (clientY - rect.top) / rect.height;
-            if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return -1;
-
-            const ndcX = nx * 2.0 - 1.0;
-            const ndcY = 1.0 - ny * 2.0;
-            const pNear = unprojectPoint(invVpMat, ndcX, ndcY, -1.0);
-            const pFar = unprojectPoint(invVpMat, ndcX, ndcY, 1.0);
-            let rdx = pFar[0] - pNear[0];
-            let rdy = pFar[1] - pNear[1];
-            let rdz = pFar[2] - pNear[2];
-            const rLen = Math.hypot(rdx, rdy, rdz) || 1;
-            const rd = [rdx / rLen, rdy / rLen, rdz / rLen];
-
-            let bestIndex = -1;
-            let bestT = Infinity;
-            for (let i = 0; i < lastRenderedHits.length; i += 1) {
-                const candidate = lastRenderedHits[i];
-                const hitT = intersectCardModel(pNear, rd, candidate.model);
-                if (hitT !== null && hitT < bestT) {
-                    bestT = hitT;
-                    bestIndex = candidate.index;
-                }
-            }
-            return bestIndex;
-        };
-
-        const isInteractiveDomTarget = (target) => {
-            if (!target || !target.closest) return false;
-            return Boolean(target.closest('.hero-content, [data-hero-showcase-dock], a, button'));
+            // Pass 3: 충돌·충격파 스파크 파티클 (상호작용 시에만 선명하게 톡!)
+            impactFx.renderSparks(dpr);
         };
 
         const stopLoop = () => {
@@ -1337,118 +1431,56 @@
         const tick = (now) => {
             rafId = 0;
             if (destroyed || !inView || document.hidden) return;
-            renderFrame((now - startTime) * 0.001);
+            // 모바일(<1024px)에서 충격파/스파크가 없는 유휴 상태는 ~20fps로 절전
+            if (!isDesktopStage() && (isHero || isDetail) && impactFx.getActiveFxCount() === 0 && (now - lastRenderMs) < 48) {
+                rafId = requestAnimationFrame(tick);
+                return;
+            }
+            const dt = (now - lastFrameMs) * 0.001;
+            lastFrameMs = now;
+            lastRenderMs = now;
+            renderFrame((now - startTime) * 0.001, dt);
             rafId = requestAnimationFrame(tick);
         };
 
         const startLoop = () => {
             if (destroyed || !inView || document.hidden) return;
+            lastFrameMs = performance.now();
             if (reduced) {
-                renderFrame(3.8);
+                renderFrame(2.4, 0.016);
                 return;
             }
             if (!rafId) rafId = requestAnimationFrame(tick);
         };
 
         const onPointerMove = (event) => {
-            if (!inView) return;
+            if (reduced || !inView) return;
             const rect = host.getBoundingClientRect();
             if (rect.width <= 0 || rect.height <= 0) return;
             const nx = (event.clientX - rect.left) / rect.width;
             const ny = (event.clientY - rect.top) / rect.height;
-            if (!reduced && nx >= -0.2 && nx <= 1.2 && ny >= -0.2 && ny <= 1.2) {
-                pointer.tx = Math.min(Math.max(nx, 0), 1);
-                pointer.ty = Math.min(Math.max(ny, 0), 1);
-            }
-            if (isHero && host.clientWidth >= 1024) {
-                if (isInteractiveDomTarget(event.target)) {
-                    hoveredIndex = -1;
-                    host.classList.remove('is-card-hovered');
-                } else {
-                    const hit = pickCardAtClientPos(event.clientX, event.clientY);
-                    if (hit !== hoveredIndex) {
-                        hoveredIndex = hit;
-                        host.classList.toggle('is-card-hovered', hit !== -1);
-                        if (reduced) renderFrame(3.8);
-                    }
-                }
+            if (nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1) {
+                pointer.tx = nx;
+                pointer.ty = ny;
             }
         };
 
-        let heroDown = null;
-        const onHeroPointerDown = (event) => {
-            if (!isHero || host.clientWidth < 1024 || event.button !== 0) return;
-            if (isInteractiveDomTarget(event.target)) return;
-            const hit = pickCardAtClientPos(event.clientX, event.clientY);
-            if (hit === -1 && event.clientX < host.getBoundingClientRect().left + host.clientWidth * 0.45) return;
-            heroDown = { x: event.clientX, y: event.clientY, hit };
-        };
-
-        const onHeroPointerUp = (event) => {
-            if (!heroDown) return;
-            const down = heroDown;
-            heroDown = null;
-            const dx = event.clientX - down.x;
-            const dy = event.clientY - down.y;
-            const dist = Math.hypot(dx, dy);
-
-            if (dist >= 36 && Math.abs(dx) > Math.abs(dy)) {
-                stepCarousel(dx < 0 ? 1 : -1);
-                return;
-            }
-            if (dist < 12) {
-                const hit = pickCardAtClientPos(event.clientX, event.clientY);
-                if (hit === -1) return;
-                if (hit === activeIndex) {
-                    if (dockLinkEl) {
-                        dockLinkEl.click();
-                    } else if (showcaseItems[hit] && showcaseItems[hit].project && showcaseItems[hit].project.detailPage) {
-                        window.location.href = showcaseItems[hit].project.detailPage;
-                    }
-                } else {
-                    setActiveIndex(hit);
-                }
+        const onHostClick = (event) => {
+            if (reduced) return;
+            if (event.target && event.target.closest && event.target.closest('a, button, .hero-physics-card, .hero-content > *, [data-hero-playground-fab]')) return;
+            const rect = host.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            if (playground) {
+                playground.triggerShockwave(event.clientX - rect.left, event.clientY - rect.top, 0.95);
+            } else {
+                const nx = (event.clientX - rect.left) / rect.width;
+                const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+                impactFx.spawnShockwave(nx, ny, 0.95);
             }
         };
 
-        const onHeroPointerLeave = () => {
-            heroDown = null;
-            if (hoveredIndex !== -1) {
-                hoveredIndex = -1;
-                host.classList.remove('is-card-hovered');
-                if (reduced) renderFrame(3.8);
-            }
-        };
-
-        if (isFinePointer() || isHero) {
-            window.addEventListener('pointermove', onPointerMove, { passive: true });
-        }
-        if (isHero) {
-            host.addEventListener('pointerdown', onHeroPointerDown);
-            host.addEventListener('pointerup', onHeroPointerUp);
-            host.addEventListener('pointerleave', onHeroPointerLeave);
-        }
-
-        const onLanguageChanged = () => syncShowcaseHud();
-        if (isHero && dockEl) {
-            if (dockPrevBtn) dockPrevBtn.addEventListener('click', () => stepCarousel(-1));
-            if (dockNextBtn) dockNextBtn.addEventListener('click', () => stepCarousel(1));
-            dockEl.addEventListener('pointerenter', () => { dockHovered = true; });
-            dockEl.addEventListener('pointerleave', () => {
-                dockHovered = false;
-                lastInteractionMs = performance.now();
-            });
-            dockEl.addEventListener('keydown', (event) => {
-                if (event.key === 'ArrowLeft') {
-                    event.preventDefault();
-                    stepCarousel(-1);
-                } else if (event.key === 'ArrowRight') {
-                    event.preventDefault();
-                    stepCarousel(1);
-                }
-            });
-            document.addEventListener('languageChanged', onLanguageChanged);
-        }
+        host.addEventListener('pointermove', onPointerMove, { passive: true });
+        host.addEventListener('click', onHostClick);
 
         const onVisibility = () => {
             if (document.hidden) stopLoop();
@@ -1456,15 +1488,54 @@
         };
         document.addEventListener('visibilitychange', onVisibility);
 
+        const ensureDesktopAssets = () => {
+            if (destroyed || !isDesktopStage()) return;
+            if (isHero && playground && !heroCardsRequested) {
+                heroCardsRequested = true;
+                loadSortedProjects(true).then((projects) => {
+                    if (destroyed || !projects.length) return;
+                    playground.buildCards(projects);
+                });
+            } else if (isDetail && !detailWingsRequested) {
+                detailWingsRequested = true;
+                const projectId = document.body.getAttribute('data-project-id');
+                collectDetailWingImages(projectId).then((wingUrls) => {
+                    if (destroyed || wingUrls.length < 2) return;
+                    wingUrls.forEach((url, idx) => {
+                        const wing = {
+                            tex: null,
+                            aspect: 1.6,
+                            fade: 0,
+                            phase: idx * 1.7 + 0.4,
+                            accent: CARD_ACCENTS[idx % CARD_ACCENTS.length]
+                        };
+                        detailWings.push(wing);
+                        loadImageTexture(gl, resolveAssetPath(url), (result) => {
+                            if (destroyed) return;
+                            wing.tex = result.texture;
+                            wing.aspect = result.aspect;
+                            ownedTextures.push(result.texture);
+                            if (reduced) renderFrame(2.4, 0.016);
+                        });
+                    });
+                });
+            }
+        };
+
         let resizeObserver = null;
         if ('ResizeObserver' in window) {
             resizeObserver = new ResizeObserver(() => {
                 resize();
-                if (reduced) renderFrame(3.8);
+                ensureDesktopAssets();
+                if (playground && isDesktopStage()) playground.arrangeCards();
+                if (reduced) renderFrame(2.4, 0.016);
             });
             resizeObserver.observe(host);
         } else {
-            window.addEventListener('resize', resize, { passive: true });
+            window.addEventListener('resize', () => {
+                resize();
+                ensureDesktopAssets();
+            }, { passive: true });
         }
 
         let intersectionObserver = null;
@@ -1490,69 +1561,8 @@
             startLoop();
         });
 
-        // 모드별 실제 게임 씬 이미지 비동기 로드
-        if (isHero) {
-            loadSortedProjects(true).then((projects) => {
-                if (destroyed || !projects.length) return;
-                projects.forEach((project, idx) => {
-                    const item = {
-                        project,
-                        tex: null,
-                        aspect: 1.6,
-                        fade: 0,
-                        hover: 0,
-                        phase: idx * 1.45 + 0.2,
-                        accent: CARD_ACCENTS[idx % CARD_ACCENTS.length]
-                    };
-                    showcaseItems.push(item);
-                    loadImageTexture(gl, project.image, (result) => {
-                        if (destroyed) return;
-                        item.tex = result.texture;
-                        item.aspect = result.aspect;
-                        ownedTextures.push(result.texture);
-                        if (idx === activeIndex) {
-                            transitionBackdropTo(result.texture, result.aspect);
-                        }
-                        if (reduced) renderFrame(3.8);
-                    });
-                });
-                buildShowcaseDots();
-                syncShowcaseHud();
-                if (dockEl) dockEl.classList.add('is-ready');
-                if (reduced) renderFrame(3.8);
-            });
-        } else if (isDetail) {
-            const projectId = document.body.getAttribute('data-project-id');
-            collectDetailProjectAssets(projectId).then(({ backdropUrl, wingUrls }) => {
-                if (destroyed) return;
-                if (backdropUrl) {
-                    loadImageTexture(gl, backdropUrl, (result) => {
-                        if (destroyed) return;
-                        ownedTextures.push(result.texture);
-                        transitionBackdropTo(result.texture, result.aspect);
-                        if (reduced) renderFrame(3.8);
-                    });
-                }
-                if (wingUrls.length >= 2) {
-                    wingUrls.forEach((url, idx) => {
-                        const wing = {
-                            tex: null,
-                            aspect: 1.6,
-                            fade: 0,
-                            phase: idx * 1.7 + 0.4,
-                            accent: CARD_ACCENTS[idx % CARD_ACCENTS.length]
-                        };
-                        detailWings.push(wing);
-                        loadImageTexture(gl, url, (result) => {
-                            if (destroyed) return;
-                            wing.tex = result.texture;
-                            wing.aspect = result.aspect;
-                            ownedTextures.push(result.texture);
-                            if (reduced) renderFrame(3.8);
-                        });
-                    });
-                }
-            });
+        if (isHero || isDetail) {
+            ensureDesktopAssets();
         } else if (isWall) {
             loadSortedProjects(false).then((projects) => {
                 if (destroyed || !projects.length) return;
@@ -1576,26 +1586,19 @@
 
                     const cached = texCache.get(project.image);
                     if (cached) {
-                        if (cached.ready) {
-                            tile.tex = cached.tex;
-                            tile.aspect = cached.aspect;
-                        } else {
-                            cached.waiters.push(tile);
-                        }
+                        if (cached.ready) { tile.tex = cached.tex; tile.aspect = cached.aspect; }
+                        else cached.waiters.push(tile);
                     } else {
                         const entry = { ready: false, tex: null, aspect: 1.6, waiters: [tile] };
                         texCache.set(project.image, entry);
-                        loadImageTexture(gl, project.image, (result) => {
+                        loadImageTexture(gl, resolveAssetPath(project.image), (result) => {
                             if (destroyed) return;
                             ownedTextures.push(result.texture);
                             entry.ready = true;
                             entry.tex = result.texture;
                             entry.aspect = result.aspect;
-                            entry.waiters.forEach((t) => {
-                                t.tex = result.texture;
-                                t.aspect = result.aspect;
-                            });
-                            if (reduced) renderFrame(3.8);
+                            entry.waiters.forEach((t) => { t.tex = result.texture; t.aspect = result.aspect; });
+                            if (reduced) renderFrame(2.4, 0.016);
                         });
                     }
                 }
@@ -1606,20 +1609,16 @@
         startLoop();
 
         const api = isHero ? {
+            burst: () => playground && playground.triggerShockwave(null, null, 1.15),
+            reset: () => playground && playground.arrangeCards(),
             getState: () => ({
-                activeIndex,
-                hoveredIndex,
-                count: showcaseItems.length,
-                activeProjectId: showcaseItems[activeIndex] ? showcaseItems[activeIndex].project.id : null,
-                hasBackdrop: Boolean(backdrop.texA)
-            }),
-            goTo: (idx) => setActiveIndex(idx),
-            next: () => stepCarousel(1),
-            prev: () => stepCarousel(-1)
+                activeFxCount: impactFx.getActiveFxCount(),
+                playground: playground ? playground.getState() : null
+            })
         } : null;
 
         if (isHero && window.NNNWebGLStage) {
-            window.NNNWebGLStage.heroShowcase = api;
+            window.NNNWebGLStage.heroPlayground = api;
         }
 
         return {
@@ -1628,33 +1627,30 @@
             destroy: () => {
                 destroyed = true;
                 stopLoop();
-                window.removeEventListener('pointermove', onPointerMove);
-                if (isHero) {
-                    host.removeEventListener('pointerdown', onHeroPointerDown);
-                    host.removeEventListener('pointerup', onHeroPointerUp);
-                    host.removeEventListener('pointerleave', onHeroPointerLeave);
-                    document.removeEventListener('languageChanged', onLanguageChanged);
-                }
+                host.removeEventListener('pointermove', onPointerMove);
+                host.removeEventListener('click', onHostClick);
                 document.removeEventListener('visibilitychange', onVisibility);
                 if (resizeObserver) resizeObserver.disconnect();
                 if (intersectionObserver) intersectionObserver.disconnect();
+                if (playground) playground.destroy();
                 ownedTextures.forEach((tex) => { if (tex) gl.deleteTexture(tex); });
-                if (fallbackTex) gl.deleteTexture(fallbackTex);
-                [particleBuf, quadGeo.vbo, quadGeo.ebo].forEach((buf) => { if (buf) gl.deleteBuffer(buf); });
-                [bgVao, cardVao, particleVao].forEach((vao) => { if (vao) gl.deleteVertexArray(vao); });
-                [bgProg, cardProg, particleProg].forEach((prog) => { if (prog) gl.deleteProgram(prog); });
+                if (quadGeo) { gl.deleteBuffer(quadGeo.vbo); gl.deleteBuffer(quadGeo.ebo); }
+                if (cardVao) gl.deleteVertexArray(cardVao);
+                if (cardProg) gl.deleteProgram(cardProg);
+                if (bgVao) gl.deleteVertexArray(bgVao);
+                if (bgProg) gl.deleteProgram(bgProg);
+                impactFx.destroy();
                 const loseExt = gl.getExtension('WEBGL_lose_context');
                 if (loseExt) loseExt.loseContext();
                 if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
-                host.classList.remove('has-webgl-stage', 'is-card-hovered');
+                host.classList.remove('has-webgl-stage');
                 delete host.dataset.webglMounted;
             }
         };
     };
 
     // =========================================================================
-    // UGC 스포트라이트 3D 인터랙티브 턴테이블 쇼케이스 (드래그 360° 회전)
-    // - 향후 data-ugc-model="assets/.../item.glb" 지정 시 3단계 .glb 뷰어로 확장 가능
+    // UGC 스포트라이트 3D 인터랙티브 턴테이블 (클린 스튜디오 링 + 5면 드래그)
     // =========================================================================
     const UGC_GALLERY_URLS = [
         'images/nnnugc-main.jpg',
@@ -1675,18 +1671,28 @@
         const gl = createWebGL2Context(canvas, reduced);
         if (!gl) return null;
 
-        const bgProg = createProgram(gl, BACKDROP_VS, BACKDROP_FS);
+        const bgProg = createProgram(gl, FULLSCREEN_VS, STUDIO_BG_FS);
         const cardProg = createProgram(gl, CARD_VS, CARD_FS);
-        const particleProg = createProgram(gl, PARTICLE_VS, PARTICLE_FS);
-        if (!bgProg || !cardProg || !particleProg) return null;
+        if (!bgProg || !cardProg) {
+            if (bgProg) gl.deleteProgram(bgProg);
+            if (cardProg) gl.deleteProgram(cardProg);
+            return null;
+        }
 
         host.dataset.webglMounted = 'true';
         host.insertBefore(canvas, host.firstChild);
 
-        const fallbackTex = createFallbackTexture(gl);
         const bgVao = gl.createVertexArray();
-        const quadGeo = createQuadGeometry(gl);
+        const emptyRings = new Float32Array(16);
+        const bgLoc = {
+            resolution: gl.getUniformLocation(bgProg, 'uResolution'),
+            pointer: gl.getUniformLocation(bgProg, 'uPointer'),
+            time: gl.getUniformLocation(bgProg, 'uTime'),
+            mode: gl.getUniformLocation(bgProg, 'uMode'),
+            rings: gl.getUniformLocation(bgProg, 'uRings[0]')
+        };
 
+        const quadGeo = createQuadGeometry(gl);
         const cardVao = gl.createVertexArray();
         gl.bindVertexArray(cardVao);
         gl.bindBuffer(gl.ARRAY_BUFFER, quadGeo.vbo);
@@ -1697,40 +1703,6 @@
         gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
         gl.bindVertexArray(null);
 
-        const rng = createRng(993107);
-        const particleCount = 42;
-        const particleData = new Float32Array(particleCount * 4);
-        for (let i = 0; i < particleCount; i += 1) {
-            const angle = rng() * Math.PI * 2;
-            const radius = 1.4 + rng() * 2.2;
-            particleData[i * 4] = Math.cos(angle) * radius;
-            particleData[i * 4 + 1] = -1.2 + rng() * 2.4;
-            particleData[i * 4 + 2] = Math.sin(angle) * radius - 0.3;
-            particleData[i * 4 + 3] = 0.8 + rng() * 1.8;
-        }
-        const particleVao = gl.createVertexArray();
-        gl.bindVertexArray(particleVao);
-        const particleBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, particleBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, particleData, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
-        gl.bindVertexArray(null);
-
-        const bgLoc = {
-            time: gl.getUniformLocation(bgProg, 'uTime'),
-            resolution: gl.getUniformLocation(bgProg, 'uResolution'),
-            pointer: gl.getUniformLocation(bgProg, 'uPointer'),
-            scroll: gl.getUniformLocation(bgProg, 'uScroll'),
-            mode: gl.getUniformLocation(bgProg, 'uMode'),
-            texA: gl.getUniformLocation(bgProg, 'uTexA'),
-            texB: gl.getUniformLocation(bgProg, 'uTexB'),
-            texAAspect: gl.getUniformLocation(bgProg, 'uTexAAspect'),
-            texBAspect: gl.getUniformLocation(bgProg, 'uTexBAspect'),
-            hasTexA: gl.getUniformLocation(bgProg, 'uHasTexA'),
-            hasTexB: gl.getUniformLocation(bgProg, 'uHasTexB'),
-            mix: gl.getUniformLocation(bgProg, 'uMix')
-        };
         const cardLoc = {
             model: gl.getUniformLocation(cardProg, 'uModel'),
             view: gl.getUniformLocation(cardProg, 'uView'),
@@ -1748,21 +1720,13 @@
             centerMask: gl.getUniformLocation(cardProg, 'uCenterMask'),
             resolution: gl.getUniformLocation(cardProg, 'uResolution')
         };
-        const particleLoc = {
-            view: gl.getUniformLocation(particleProg, 'uView'),
-            proj: gl.getUniformLocation(particleProg, 'uProj'),
-            time: gl.getUniformLocation(particleProg, 'uTime'),
-            dpr: gl.getUniformLocation(particleProg, 'uDpr'),
-            pointer: gl.getUniformLocation(particleProg, 'uPointer'),
-            color: gl.getUniformLocation(particleProg, 'uColor')
-        };
 
         const panels = UGC_GALLERY_URLS.map((url, idx) => ({
             url,
             angleOffset: (idx / UGC_GALLERY_URLS.length) * Math.PI * 2,
             tex: null,
             aspect: idx === 0 ? 1.5 : 1.0,
-            accent: idx % 2 === 0 ? [0.55, 0.36, 0.98] : [0.22, 0.74, 0.97]
+            accent: idx % 2 === 0 ? [0.58, 0.36, 0.98] : [0.22, 0.74, 0.97]
         }));
 
         const projMat = mat4Identity();
@@ -1791,7 +1755,7 @@
             const rect = host.getBoundingClientRect();
             const cssW = Math.max(1, Math.round(rect.width));
             const cssH = Math.max(1, Math.round(rect.height));
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth >= 1024 ? 2 : 1.5);
             width = Math.max(1, Math.round(cssW * dpr));
             height = Math.max(1, Math.round(cssH * dpr));
             if (canvas.width !== width || canvas.height !== height) {
@@ -1804,41 +1768,30 @@
 
         const renderFrame = (timeSec) => {
             if (destroyed || gl.isContextLost() || loadedCount === 0) return;
-
             if (!reduced && !dragging) {
                 yaw += 0.0042 + yawVel;
                 yawVel *= 0.92;
             }
 
-            const aspect = width / Math.max(height, 1);
-            const camZ = aspect < 1.3 ? 5.15 : 4.45;
-            const eye = [0, 0.32 + pitch * 0.9, camZ];
-            mat4LookAt(viewMat, eye, [0, 0.02, 0], [0, 1, 0]);
-
-            gl.clearColor(0.045, 0.052, 0.125, 1.0);
+            gl.viewport(0, 0, width, height);
+            gl.clearColor(0.036, 0.042, 0.105, 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
             gl.disable(gl.DEPTH_TEST);
             gl.disable(gl.BLEND);
             gl.useProgram(bgProg);
             gl.bindVertexArray(bgVao);
-            gl.activeTexture(gl.TEXTURE0);
-            gl.bindTexture(gl.TEXTURE_2D, fallbackTex);
-            gl.uniform1i(bgLoc.texA, 0);
-            gl.activeTexture(gl.TEXTURE1);
-            gl.bindTexture(gl.TEXTURE_2D, fallbackTex);
-            gl.uniform1i(bgLoc.texB, 1);
-            gl.uniform1f(bgLoc.texAAspect, 1.6);
-            gl.uniform1f(bgLoc.texBAspect, 1.6);
-            gl.uniform1f(bgLoc.hasTexA, 0.0);
-            gl.uniform1f(bgLoc.hasTexB, 0.0);
-            gl.uniform1f(bgLoc.mix, 0.0);
-            gl.uniform1f(bgLoc.time, timeSec);
             gl.uniform2f(bgLoc.resolution, width, height);
-            gl.uniform2f(bgLoc.pointer, pointer.x, pointer.y);
-            gl.uniform1f(bgLoc.scroll, 0.0);
+            gl.uniform2f(bgLoc.pointer, pointer.x, 1.0 - pointer.y);
+            gl.uniform1f(bgLoc.time, timeSec);
             gl.uniform1f(bgLoc.mode, 3.0);
+            gl.uniform4fv(bgLoc.rings, emptyRings);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+            const aspect = width / Math.max(height, 1);
+            const camZ = aspect < 1.3 ? 5.15 : 4.45;
+            const eye = [0, 0.32 + pitch * 0.9, camZ];
+            mat4LookAt(viewMat, eye, [0, 0.02, 0], [0, 1, 0]);
 
             gl.enable(gl.DEPTH_TEST);
             gl.depthMask(true);
@@ -1883,23 +1836,10 @@
                 gl.uniformMatrix4fv(cardLoc.model, false, modelMat);
                 gl.uniform1f(cardLoc.texAspect, panel.aspect);
                 gl.uniform1f(cardLoc.cardAspect, cardW / cardH);
-                gl.uniform1f(cardLoc.opacity, 0.48 + depthFactor * 0.50);
+                gl.uniform1f(cardLoc.opacity, 0.50 + depthFactor * 0.48);
                 gl.uniform3f(cardLoc.accent, panel.accent[0], panel.accent[1], panel.accent[2]);
                 gl.drawElements(gl.TRIANGLES, quadGeo.indexCount, gl.UNSIGNED_SHORT, 0);
             }
-
-            gl.depthMask(false);
-            gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-            gl.useProgram(particleProg);
-            gl.bindVertexArray(particleVao);
-            gl.uniformMatrix4fv(particleLoc.view, false, viewMat);
-            gl.uniformMatrix4fv(particleLoc.proj, false, projMat);
-            gl.uniform1f(particleLoc.time, timeSec);
-            gl.uniform1f(particleLoc.dpr, dpr);
-            gl.uniform2f(particleLoc.pointer, pointer.x, pointer.y);
-            gl.uniform3f(particleLoc.color, 0.72, 0.62, 1.0);
-            gl.drawArrays(gl.POINTS, 0, particleCount);
-            gl.depthMask(true);
             gl.bindVertexArray(null);
         };
 
@@ -1919,10 +1859,7 @@
 
         const startLoop = () => {
             if (destroyed || !inView || document.hidden || loadedCount === 0) return;
-            if (reduced) {
-                renderFrame(1.4);
-                return;
-            }
+            if (reduced) { renderFrame(1.4); return; }
             if (!rafId) rafId = requestAnimationFrame(tick);
         };
 
@@ -1932,7 +1869,7 @@
             lastY = event.clientY;
             yawVel = 0;
             host.classList.add('is-dragging');
-            if (host.setPointerCapture) {
+            if (event.pointerType !== 'touch' && host.setPointerCapture) {
                 try { host.setPointerCapture(event.pointerId); } catch (_e) { /* 무시 */ }
             }
         });
@@ -2000,18 +1937,37 @@
             startLoop();
         });
 
-        panels.forEach((panel) => {
-            loadImageTexture(gl, panel.url, (result) => {
-                if (destroyed) return;
-                panel.tex = result.texture;
-                panel.aspect = result.aspect;
-                loadedCount += 1;
-                if (loadedCount === 1) host.classList.add('is-webgl-ready');
-                resize();
-                if (reduced) renderFrame(1.4);
-                else startLoop();
+        let texturesRequested = false;
+        const loadUgcTextures = () => {
+            if (destroyed || texturesRequested) return;
+            texturesRequested = true;
+            panels.forEach((panel) => {
+                loadImageTexture(gl, resolveAssetPath(panel.url), (result) => {
+                    if (destroyed) return;
+                    panel.tex = result.texture;
+                    panel.aspect = result.aspect;
+                    loadedCount += 1;
+                    resize();
+                    renderFrame(1.4);
+                    if (loadedCount === 1) host.classList.add('is-webgl-ready');
+                    if (!reduced) startLoop();
+                });
             });
-        });
+        };
+
+        let preloadObserver = null;
+        if ('IntersectionObserver' in window) {
+            preloadObserver = new IntersectionObserver((entries) => {
+                if (entries[0] && entries[0].isIntersecting) {
+                    loadUgcTextures();
+                    preloadObserver.disconnect();
+                    preloadObserver = null;
+                }
+            }, { rootMargin: '320px 0px' });
+            preloadObserver.observe(host);
+        } else {
+            loadUgcTextures();
+        }
 
         resize();
         return {
@@ -2022,11 +1978,14 @@
                 document.removeEventListener('visibilitychange', onVisibility);
                 if (resizeObserver) resizeObserver.disconnect();
                 if (intersectionObserver) intersectionObserver.disconnect();
+                if (preloadObserver) preloadObserver.disconnect();
                 panels.forEach((p) => { if (p.tex) gl.deleteTexture(p.tex); });
-                if (fallbackTex) gl.deleteTexture(fallbackTex);
-                [particleBuf, quadGeo.vbo, quadGeo.ebo].forEach((buf) => { if (buf) gl.deleteBuffer(buf); });
-                [bgVao, cardVao, particleVao].forEach((vao) => { if (vao) gl.deleteVertexArray(vao); });
-                [bgProg, cardProg, particleProg].forEach((prog) => { if (prog) gl.deleteProgram(prog); });
+                gl.deleteBuffer(quadGeo.vbo);
+                gl.deleteBuffer(quadGeo.ebo);
+                gl.deleteVertexArray(cardVao);
+                gl.deleteVertexArray(bgVao);
+                gl.deleteProgram(cardProg);
+                gl.deleteProgram(bgProg);
                 const loseExt = gl.getExtension('WEBGL_lose_context');
                 if (loseExt) loseExt.loseContext();
                 if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
@@ -2110,12 +2069,10 @@
             registerStage(createStudioStage(el, preset));
         });
 
-        // 상세 페이지 렌더러가 생성한 .project-header에 게임 전용 2.5D 시네마틱 프리뷰 자동 마운트
         document.querySelectorAll('.project-header:not([data-webgl-mounted])').forEach((el) => {
             registerStage(createStudioStage(el, 'detail'));
         });
 
-        // 홈 UGC 스포트라이트 3D 인터랙티브 턴테이블
         document.querySelectorAll('[data-webgl-ugc-stage]:not([data-webgl-mounted])').forEach((el) => {
             registerStage(createUgcShowcaseStage(el));
         });
@@ -2123,7 +2080,7 @@
 
     const stageExports = {
         mountAll: mountAllStages,
-        heroShowcase: null
+        heroPlayground: null
     };
     window.NNNWebGLStage = stageExports;
 

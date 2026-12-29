@@ -10,8 +10,8 @@
     "dev": "node scripts/build.js --watch --serve",
     "serve": "node scripts/build.js --serve",
     "build": "node scripts/build.js",
-    "build:css": "tailwindcss -i ./site/styles/tailwind.css -o ./dist/css/style.css --minify",
-    "dev:css": "tailwindcss -i ./site/styles/tailwind.css -o ./dist/css/style.css --watch",
+    "build:css": "tailwindcss -i ./site/styles/tailwind.css -o ./dist/css/style.css --postcss --minify",
+    "dev:css": "tailwindcss -i ./site/styles/tailwind.css -o ./dist/css/style.css --postcss --watch",
     "update:metrics": "node scripts/update-metrics.js",
     "build:all": "npm run update:metrics && npm run build",
     "lint": "eslint .",
@@ -38,6 +38,11 @@
   "engines": {
     "node": ">=20"
   },
+  "browserslist": [
+    "defaults",
+    "iOS >= 15",
+    "Safari >= 15"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nnn-games/nnn-games-website.git"

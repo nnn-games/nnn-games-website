@@ -10,6 +10,21 @@
 
     const U = function () { return window.NNNUtils; };
 
+    const resolveAsset = function (value) {
+        const u = U();
+        return u && u.assetPath ? u.assetPath(value) : value;
+    };
+
+    const resolveAbsoluteUrl = function (value) {
+        const rel = resolveAsset(value);
+        if (!rel) return '';
+        try {
+            return new URL(rel, window.location.href).href;
+        } catch (_error) {
+            return rel;
+        }
+    };
+
     const renderText = function (value, lang) {
         return U().escapeHtml(U().pickLocalized(value, lang)).replace(/\n/g, '<br>');
     };
@@ -48,10 +63,10 @@
         const keywords = u.pickLocalized(config.seo && config.seo.keywords, lang);
         const ogTitle = u.pickLocalized(config.seo && config.seo.ogTitle, lang) || title;
         const ogDescription = u.pickLocalized(config.seo && config.seo.ogDescription, lang) || description;
-        const ogImage = (config.seo && config.seo.ogImage)
+        const ogImage = resolveAbsoluteUrl((config.seo && config.seo.ogImage)
             || (config.media && config.media.type !== 'youtube' && config.media.src)
             || (project && project.image)
-            || FALLBACK_IMAGE;
+            || FALLBACK_IMAGE);
 
         document.title = title;
         ensureMeta('meta[name="description"]', 'name', description);
@@ -81,7 +96,7 @@
             `;
         }
 
-        const src = u.escapeHtml(media.src || '');
+        const src = u.escapeHtml(resolveAsset(media.src || ''));
         const alt = u.escapeHtml(u.pickLocalized(media.alt, lang) || title);
         return `
             <div class="detail-media-shell">
@@ -261,7 +276,7 @@
         const items = (gallery || [])
             .map((item) => `
                 <figure class="detail-gallery-card">
-                    <img src="${u.escapeHtml(item.src)}" alt="${u.escapeHtml(u.pickLocalized(item.alt, lang))}" loading="lazy">
+                    <img src="${u.escapeHtml(resolveAsset(item.src))}" alt="${u.escapeHtml(u.pickLocalized(item.alt, lang))}" loading="lazy">
                 </figure>
             `)
             .join('');
@@ -352,9 +367,9 @@
         const tagline = u.pickLocalized(config.hero && config.hero.tagline, lang)
             || (project && u.pickLocalized(project.description, lang))
             || '';
-        const previewSrc = (config.media && config.media.type !== 'youtube' && config.media.src)
+        const previewSrc = resolveAsset((config.media && config.media.type !== 'youtube' && config.media.src)
             || (project && project.image)
-            || FALLBACK_IMAGE;
+            || FALLBACK_IMAGE);
         const previewAlt = u.pickLocalized(config.media && config.media.alt, lang) || title;
         const genre = u.pickLocalized(config.hero && config.hero.genre, lang) || '';
         const platform = u.pickLocalized(config.hero && config.hero.platform, lang)

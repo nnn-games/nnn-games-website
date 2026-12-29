@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         return group && group.name ? group.name : 'Community';
     };
-    const COMMUNITY_FALLBACK_ICON = 'images/nnn-logo.png';
+    const COMMUNITY_FALLBACK_ICON = U.assetPath ? U.assetPath('images/nnn-logo.png') : 'images/nnn-logo.png';
 
     const fetchCommunityThumbnails = async (ids) => {
         const url = `https://thumbnails.roblox.com/v1/groups/icons?groupIds=${ids.join(',')}&size=150x150&format=Png&isCircular=false`;
@@ -272,12 +272,12 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     const loadCommunityData = async () => {
-        const res = await fetch('data/communities.json', { cache: 'no-store' });
+        const res = await fetch(U.assetPath ? U.assetPath('data/communities.json') : 'data/communities.json', { cache: 'no-store' });
         if (!res.ok) throw new Error(`community data ${res.status}`);
         return res.json();
     };
     const loadCommunityConfig = async () => {
-        const res = await fetch('data/community-groups.json', { cache: 'no-store' });
+        const res = await fetch(U.assetPath ? U.assetPath('data/community-groups.json') : 'data/community-groups.json', { cache: 'no-store' });
         if (!res.ok) throw new Error(`community config ${res.status}`);
         return res.json();
     };
@@ -293,7 +293,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const card = document.createElement('div');
         card.className = 'community-card';
         card.innerHTML = `
-            <img class="community-thumb" src="${icon}" alt="${name}">
+            <img class="community-thumb" src="${icon}" alt="${name}" loading="lazy" decoding="async" width="80" height="80">
             <div class="community-body">
                 <h3>${name}</h3>
                 <p class="community-members">${memberLine}</p>
@@ -533,7 +533,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const detailLink = spotlight.querySelector('[data-home-ugc-detail]');
 
                 if (imageEl && project.image) {
-                    imageEl.setAttribute('src', project.image);
+                    imageEl.setAttribute('src', U.assetPath ? U.assetPath(project.image) : project.image);
                     imageEl.setAttribute('alt', title);
                 }
                 if (detailLink && project.detailPage) {

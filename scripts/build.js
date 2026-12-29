@@ -27,6 +27,7 @@ const { spawn, spawnSync } = require('child_process');
 const { loadDecks } = require('./lib/deck-policy');
 const { resolveBuildOutput } = require('./lib/build-output');
 const { loadProjectContents, compileDeckScript, compileProjectHtml } = require('./lib/project-content');
+const { enhanceDistSeoGeo, buildMultilingualSitemap } = require('./lib/seo-geo');
 
 const ROOT = path.join(__dirname, '..');
 const args = new Set(process.argv.slice(2));
@@ -131,7 +132,7 @@ function buildCss() {
   const bin = require.resolve('tailwindcss/lib/cli.js', { paths: [ROOT] });
   const result = spawnSync(
     process.execPath,
-    [bin, '-i', 'site/styles/tailwind.css', '-o', `${OUTPUT}/css/style.css`, '--minify'],
+    [bin, '-i', 'site/styles/tailwind.css', '-o', `${OUTPUT}/css/style.css`, '--postcss', '--minify'],
     { cwd: ROOT, stdio: 'inherit' }
   );
   if (result.status !== 0) throw new Error('Tailwind 빌드 실패');
@@ -159,24 +160,14 @@ function applyDeckRobots(decks) {
   }
 }
 
-// sitemap: 회사 홈페이지만 포함한다. 발표자료는 모두 검색에서 제외한다.
-function writeSitemap() {
-  const urls = [];
-  const rootHtml = fs
-    .readdirSync(DIST)
-    .filter((name) => name.endsWith('.html'))
-    .sort();
-  for (const file of rootHtml) urls.push(file === 'index.html' ? `${SITE_URL}/` : `${SITE_URL}/${file}`);
-  const listedDirs = ['privacy'];
-  for (const dir of listedDirs) {
-    if (fs.existsSync(path.join(DIST, dir, 'index.html'))) urls.push(`${SITE_URL}/${dir}/`);
-  }
-  const body = urls.map((loc) => `  <url><loc>${loc}</loc></url>`).join('\n');
-  fs.writeFileSync(
-    path.join(DIST, 'sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
-  );
-  return { pages: rootHtml.length, urls: urls.length };
+// sitemap: 회사 홈페이지만 포함한다(다국어 /en/, /ja/ 및 hreflang 포함). 발표자료는 모두 검색에서 제외한다.
+function writeSitemap(seoResult) {
+  return buildMultilingualSitemap({
+    dist: DIST,
+    siteUrl: SITE_URL,
+    hasMultilingual: Boolean(seoResult && seoResult.hasMultilingual),
+    lastmod: seoResult && seoResult.lastmod
+  });
 }
 
 function build({ clean }) {
@@ -200,10 +191,11 @@ function build({ clean }) {
     if (fs.existsSync(script)) fs.writeFileSync(script, compileDeckScript(fs.readFileSync(script, 'utf8'), contents, deck.slug));
   }
   const includes = inlinePartials();
+  const seoResult = enhanceDistSeoGeo({ root: ROOT, dist: DIST, siteUrl: SITE_URL, projects, contents });
   applyDeckRobots(decks);
   buildCss();
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
-  const { pages, urls } = writeSitemap();
+  const { pages, urls } = writeSitemap(seoResult);
   const files = walkFiles(DIST);
   const bytes = files.reduce((sum, file) => sum + fs.statSync(file).size, 0);
   console.log(

@@ -669,3 +669,54 @@
 - 프로젝트 상세 배너(`detail`, 11개 전체): `ProjectDetailConfigs`와 `projects.json`에서 해당 게임 대표 씬과 갤러리 이미지를 자동 수집해 2.5D 시네마틱 백드롭으로 깔고, 갤러리 2장 이상 보유 게임은 데스크톱 좌/우 여백(`halfW * 0.77~0.94`)에 중앙 텍스트를 가리지 않는 3D 인게임 갤러리 날개 카드로 배치.
 - Roblox 프로젝트 목록·문의 배너(`wall`, `projects-roblox.html`, `contact.html`): `projects.json` 전체 게임 썸네일(11종, `projects-data.js` 미로드 페이지용 직접 fetch 폴백 포함)을 2행 × 10타일 교차 스크롤 3D 파노라마 월로 화면 좌우 풀스팬 렌더링하고 중앙 텍스트 가독성 마스크 적용.
 - 검증: `npm run check`(링크 670건·i18n KO/EN/JA 각 104키·data·ESLint·deck-policy 5/5), `/`, `/projects-roblox.html`, `/contact.html`, `/enchanted-weapon.html`, `/korean-spa.html`, `/hunt-a-slime.html` KO/EN/JA × 1280·390·320px smoke 54조합 통과(실패·경고 0건), 일반 모션 Playwright 백드롭 크로스페이드 확인 및 PC/모바일 PNG 직접 검수. 증거: `exports/agent/2026-12-29T13-57-14-934Z-9440/report.json`.
+
+
+### 2026-12-29 — 히어로 풀폭 물리 놀이터 개편·4중 텍스트 보호 & 우측 하단 아이콘 버튼
+
+- 사용자 피드백에 따라 9-tap 블러·배경 유체·놀이터 네모 틀을 모두 제거하고, 순수 WebGL2 **클린 다크 스튜디오 마이크로 도트 무대 + 상호작용 전용 충격파 링 & 충돌 스파크 엔진**(`site/js/webgl-stage.js`)과 **히어로 전체 풀폭 물리 게임 카드 공간**(`.hero-playground-layer`)으로 개편.
+- 4중 텍스트 보호 설계: ① Z-index 계층 분리(`z-0` 캔버스 · `z-10` 풀폭 물리 카드 · `z-20` 텍스트/CTA/통계 · `z-30` 우측 하단 아이콘 버튼) 및 선택적 포인터 통과, ② 좌측 `.hero-content` 영역 겹침 비율 기반 실시간 자동 디밍(`opacity 1.0 → 0.26`)·미세 축소, ③ 고속 던지기 시 좌측 벽까지 통과하되 감속하면 우측 열린 공간으로 서서히 복귀시키는 소프트 안전지대 자기장, ④ 상단 고정 헤더(64px) 아래 안전 경계 제한 및 `hero-stat` 대비 보강(`bg-slate-950/65`).
+- 우측 하단에 원형 아이콘 버튼 2개(⚡ 충격파 / ⊞ 정렬, KO/EN/JA 호버·포커스 툴팁) 배치. `html:lang(ko)` 한정 `word-break: keep-all` 적용. 서브 페이지(`.page-header`, `.project-header`)와 UGC 3D 턴테이블도 클린 스튜디오 무대 + 선명한 3D 게임 아트워크로 통일.
+- 검증: `npm run check`(링크 669건·i18n KO/EN/JA 각 102키·data·ESLint·deck-policy 5/5), 홈 KO/EN/JA × 1280·390·320px `agent:smoke` 9조합 및 서브 페이지 45조합 통과(실패·경고 0건). 일반 모션 Playwright로 좌측 풀폭 던지기(`x: 102`)·텍스트 뒤 자동 디밍(`opacity: 0.47`)·소프트 자기장 우측 복귀(`x: 845, opacity: 0.97`)·FAB 충격파(`80건` 링/스파크)·콘솔 에러 0건 확인 및 라이브 캡처(`exports/agent/full-playground-live/`)·최종 PNG 직접 검수. 증거: `exports/agent/2026-12-29T14-52-38-335Z-49220/report.json`.
+
+
+### 2026-12-30 — 공통 헤더 브랜드 워드마크(`NNN GAMES`) 타이포그래피 고도화
+
+- `site/_partials/head-common.html`: Google Fonts에서 `Bricolage Grotesque`(`wght@500;800`, `&text=NNN%20GAMES` 경량 서브셋)를 별도 로드해 페이지 로드 부담 없이 워드마크 전용 서체 적용.
+- `site/_partials/header.html`·`site/styles/tailwind.css`: 8개 시안 비교 후 확정한 위트·친근 방향(E안)으로 `.logo-text`를 `NNN`(`.logo-word-primary`, 800·`0.01em`·고대비)과 `GAMES`(`.logo-word-secondary`, 500·`0.13em`·미세 명도 대비) 2단 워드마크 구조로 재구성. 상단 다크 글래스 헤더(`#FFFFFF` / `slate-200/80`)와 본문 `.scrolled` 화이트 헤더(`#1F242B` / `#64748B`, WCAG AA 4.5:1+) 및 호버 상태를 함께 전환하며 320px 모바일 폭까지 여유 간격(90px) 확보.
+- 검증: `npm run check`(링크 669건·i18n KO/EN/JA 각 102키·data·ESLint·deck-policy 5/5), `/`, `/projects-roblox.html`, `/contact.html`, `/enchanted-weapon.html` KO/EN/JA × 1280·390·320px `agent:smoke` 36조합 통과(실패·경고 0건). 2× 고해상도 Playwright로 `Bricolage Grotesque` 500/800 로드(HTTP 200), 다크/스크롤 화이트 헤더 전환, 320px 간격(90px·넘침 없음) 및 근접 PNG 직접 검수. 증거: `exports/agent/2026-12-29T15-20-01-057Z-67473/report.json`, `exports/agent/wordmark-final/`.
+
+
+### 2026-12-30 — 모바일·크로스브라우저 최적화 점검 및 개선
+
+- **Safari/iOS CSS 호환성 복구** (`scripts/build.js`, `package.json`): Tailwind CLI에 `--postcss`를 전달하고 `package.json`에 `browserslist`(`defaults`, `iOS >= 15`, `Safari >= 15`)를 지정해 `autoprefixer`가 `-webkit-backdrop-filter`와 `-webkit-user-select`를 자동 출력하도록 수정.
+- **모바일 네트워크·CPU·배터리 최적화** (`site/js/webgl-stage.js`, `site/js/main.js`, `site/js/project-renderer.js`, `site/index.html`, `site/_partials/head-common.html`, `tailwind.config.js`):
+  - 모바일(`< 1024px`)에서 숨겨진 데스크톱 히어로 물리 카드 7장의 DOM 생성·eager 이미지 다운로드를 중단하고 `>= 1024px` 리사이즈 시에만 지연 마운트(상세 페이지 3D 갤러리 날개 텍스처도 동일).
+  - UGC 3D 턴테이블(`#home-ugc-spotlight`) 텍스처 로드를 `IntersectionObserver(rootMargin: 320px)`로 지연하고 모바일 터치 스크롤이 막히지 않도록 `touch-action: pan-y` 적용.
+  - 모바일 WebGL DPR 상한을 `1.5`로 낮춰 GPU 필레이트 44% 절감(`780×1620` → `585×1215`), 충격파/스파크가 없는 모바일 유휴 상태는 ~20fps로 절전 후 탭 시 즉시 60fps 복귀.
+  - 커뮤니티 아이콘·프로젝트 카드·UGC 폴백 이미지에 `loading="lazy" decoding="async"` 적용, 미사용 `Poppins` 및 `Noto Sans KR:300` 폰트 선언 제거(Google Fonts CSS ~99KB 절감).
+- **공용 프리뷰 JPEG 무손실 해상도 재압축**: 8개 대용량 프리뷰 JPEG(`fruit-battls-preview.jpg`, `tfr-preview.jpg`, `eaw-preview.jpg`, `ks-preview.jpg`, `asmr-ugc-town-preview.jpg`, `tss-preview.jpg`, `nnnugc-main.jpg`, `nnnugc-preview.jpg`)를 원본 픽셀 해상도·파일명 그대로 `mozjpeg q82` 재인코딩(5,134KB → 1,136KB, 78% 감소 · 홈페이지/덱 참조 무변경).
+- **태블릿·모바일 UX 보완** (`site/styles/tailwind.css`, `site/js/webgl-stage.js`): `1024px` 태블릿 가로 화면 히어로 텍스트 최대 폭(`lg:max-w-[30.5rem] xl:max-w-[35.5rem]`)과 카드 배치를 조정해 겹침 `1 → 0` 해소, 모바일 드롭다운 메뉴 배경 불투명도(`bg-slate-950/[0.98]`) 및 터치 영역(`40px`) 보강, FAB 호버 툴팁을 `@media (hover: hover) and (pointer: fine)`로 한정.
+- **실측 전/후 비교(모바일 4× CPU 스로틀 · `390×844` DPR 3)**: 초기 전송량 `6,943KB → 1,900KB`(-72.6%, 스크롤 포함 전체 `2,914KB` -58.0%), 이미지 전송량 `5,924KB → 967KB`(-83.7%), 초기 eager 이미지 `15개 → 1개`, FCP/LCP `688ms → 516ms`(-25%), `load` `1,439ms → 951ms`(-34%), 최대 Long Task `339ms → 129ms`(-62%), CLS `0`. WebGL 비활성화·Google Fonts 차단 오프라인 폴백 모두 콘솔 에러 0건.
+- **검증**: `npm run check`·`npm run agent:test`(4/4)·`npm run agent:doctor` 통과, 전체 사이트 5종 + 활성 덱 3종 `npm run agent:smoke` 69조합(스크린샷 559장) 통과(실패 0건, 로컬·덱 경고 0건 — `/tower-flood-race.html` 외부 YouTube/TikTok oEmbed 요청 경고 35건 제외). 증거: `exports/agent/2026-12-29T15-33-42-444Z-77436/report.json`, `exports/agent/opt-audit-after/audit-after.json`.
+
+
+### 2026-12-30 — 전체 사이트 타이포그래피 개편 (2안) 및 언어별 폰트 격리 최적화
+
+- **서체 시스템 (2안 · 위트·친근 일관형)** (`site/_partials/head-common.html`, `site/styles/tailwind.css`, `tailwind.config.js`, `site/js/i18n.js`):
+  - **공통 영문·숫자 디스플레이(`--font-display`)**: `Bricolage Grotesque`(`wght@500..800`) — 워드마크(`NNN GAMES`), `h1~h6`, KPI 숫자(`.hero-stat strong`, `.project-kpi-value`, `tabular-nums`), 섹션 키커·영문 게임 타이틀에 통일 적용.
+  - **공통 영문 본문(`--font-sans`)**: `Plus Jakarta Sans`(`wght@400..700`) — Google Fonts 단일 가변축 CSS `3.2KB` + WOFF2 2개 `66.6KB`로 초경량 로드.
+  - **한국어(`ko`) 최적화**: `SUIT-Variable(624KB)` 대신 정적 필수 2웨이트(`SUIT-Regular` 163.7KB + `SUIT-Bold` 167.4KB = `331.1KB`, -47%)를 `tailwind.css`에 직접 `@font-face` 선언(`font-display: swap`으로 FOIT 제거, 한글 `unicode-range` 한정, 추가 CSS 왕복 0회). `M PLUS 2` 미로드.
+  - **영어(`en`) 최적화**: `html:lang(en)`에서 CJK 서체 참조 제거 + 헤더 언어 전환기 비활성 언어 버튼(`한국어`/`日本語`) OS 시스템 폴백 격리 + `<head>` 선행 언어 동기화 스니펫으로 **한국어·일본어 CJK 폰트 0KB 다운로드** 달성(총 `66.6KB` + CSS `3.2KB`).
+  - **일본어(`ja`) 최적화**: `M PLUS 2`(`wght@400..700` 가변축 동적 서브셋, CSS `108.4KB`)를 `head-common.html` 선행 스크립트와 `i18n.js`의 `ensureLanguageFont('ja')`로 일본어 선택 시에만 온디맨드 로드. `SUIT` 0KB.
+- **검증**: `npm run check`(빌드 219개 파일·i18n KO/EN/JA 102키·링크 669건·data·ESLint·deck-policy 5/5) 통과. `/`, `/projects-roblox.html`, `/contact.html`, `/enchanted-weapon.html` KO/EN/JA × 1280·390·320px `agent:smoke` 36조합 통과(실패·경고 0건). 언어별 격리·동적 전환(`EN → JA → KO`) 네트워크 실측 및 KO/EN/JA 2× 스크린샷·모바일 320px·상세 페이지 직접 검수. 증거: `exports/agent/2026-12-29T16-24-30-401Z-9124/report.json`, `exports/agent/font-opt-verify/`.
+
+
+### 2026-12-30 — SEO · AEO · GEO 전면 최적화 (정적 프리렌더 · JSON-LD · 다국어 URL · `llms.txt`)
+
+- **빌드 타임 SEO/AEO/GEO 엔진** (`scripts/lib/seo-geo.js`, `scripts/build.js`):
+  - **정적 HTML 프리렌더(No-JS 크롤러 대응)**: 홈 히어로 지표(`--` 제거)·커뮤니티 7종·추천 프로젝트 카드, 목록 페이지 전체 카드, 프로젝트 상세 11종 전체(`19자/H1 0개` → `569~1,199자/H1 1개`, 개요·특징·공식 Roblox 링크·지표)를 빌드 시 정적 HTML에 사전 렌더링.
+  - **기술 SEO 메타·다국어 정적 라우트**: KO 루트(`/`) 외에 `/en/`, `/ja/` 정적 경로(14종 × 3언어 = 42페이지)를 자동 생성하고 전 페이지 `canonical`, `hreflang(ko/en/ja/x-default)`, `og:url`, `og:locale`, 절대 URL `og:image`/`twitter:image`, `<lastmod>` 및 `xhtml:link` 다국어 `sitemap.xml`(43개 URL · 덱 제외)을 자동 생성.
+  - **다국어 하위 경로 자산 지원** (`site/js/utils.js`, `site/js/i18n.js`, `site/_partials/head-common.html`, `site/js/*.js`, `site/js/project-details/*.js`): `data-lang-route`·`data-asset-base` 및 `NNNUtils.assetPath()`를 도입해 `/en/`, `/ja/` 하위 경로에서도 데이터·이미지·WebGL2·영상 목록이 로컬 404 없이 동작하며 헤더 언어 전환기가 실제 크롤링 가능한 URL을 연결.
+  - **Schema.org JSON-LD 자동 주입 (AEO)**: 홈(`Organization` + `sameAs` 7개 Roblox 커뮤니티 · `WebSite` · `ItemList` · `FAQPage`), 목록(`CollectionPage` · `ItemList` · `BreadcrumbList`), 상세 11종(`VideoGame` + `interactionStatistic` 방문 수 · `BreadcrumbList`), 문의(`ContactPage` · `BreadcrumbList`) 자동 생성.
+  - **AEO FAQ & GEO 인덱스** (`site/index.html`, `site/js/i18n.js`, `site/styles/tailwind.css`, `site/robots.txt`): 홈 하단에 KO/EN/JA 5문항 네이티브 `<details>/<summary>` FAQ 섹션 추가, `/llms.txt`(5.4KB) 및 `/llms-full.txt`(31.8KB) 빌드 자동 생성, `robots.txt` AI 검색·답변 크롤러 정책 명시. `site/privacy/` 원문 및 발표 덱 `noindex`/사이트맵 제외 정책 유지.
+- **검증**: `npm run check`(파일 249개·페이지 42개·sitemap 43개 URL·`check:i18n` KO/EN/JA 각 115키·`check:links` 1,545건·`check:data`·ESLint·`deck-policy.test.js` 5/5), `npm run agent:test`(4/4), `/`, `/projects-roblox.html`, `/contact.html`, `/enchanted-weapon.html` `agent:smoke` 36조합(실패·경고 0건) 통과. Playwright로 `/`, `/en/`, `/ja/`, `/en/projects-roblox.html`, `/ja/contact.html`, `/en/enchanted-weapon.html`, `/ja/tower-flood-race.html`, `/en/fruit-battles.html`, `/en/nnn-ugc.html`의 로컬 4xx 0건·깨진 이미지 0건·JSON-LD·`canonical`·`/llms.txt`·`/llms-full.txt` HTTP 200 확인 및 FAQ·상세·320px PNG 직접 검수. 증거: `exports/agent/2026-12-29T16-51-25-005Z-28151/report.json`, `exports/agent/seo-geo-verify/`.

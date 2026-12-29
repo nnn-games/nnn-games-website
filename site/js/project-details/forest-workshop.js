@@ -2,7 +2,7 @@
 (function () {
     window.ProjectDetailConfigs = window.ProjectDetailConfigs || {};
 
-    window.ProjectDetailReady = fetch('assets/www-forest-workshop/content.json', { cache: 'no-cache' })
+    window.ProjectDetailReady = fetch((window.NNNUtils && window.NNNUtils.assetPath ? window.NNNUtils.assetPath('assets/www-forest-workshop/content.json') : 'assets/www-forest-workshop/content.json'), { cache: 'no-cache' })
         .then(function (response) {
             if (!response.ok) {
                 throw new Error('Forest Workshop 콘텐츠를 불러올 수 없습니다 (' + response.status + ')');

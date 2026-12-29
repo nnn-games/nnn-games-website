@@ -1,4 +1,27 @@
 User-agent: *
 Allow: /
 
+# 주요 AI 검색·답변 엔진 크롤러 허용 (발표자료는 페이지별 meta noindex 정책으로 제외)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
 Sitemap: https://www.triplengames.com/sitemap.xml
+# LLMs.txt: https://www.triplengames.com/llms.txt

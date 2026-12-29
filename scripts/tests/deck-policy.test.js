@@ -15,7 +15,7 @@ test('프로젝트 JSON 수정이 카드·SEO·상세·발표에 반영되고 �
     fs.writeFileSync(path.join(root, file), value);
   };
   const json = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
-  for (const file of ['scripts/build.js', 'scripts/lib/deck-policy.js', 'scripts/lib/build-output.js', 'scripts/lib/project-content.js', 'tailwind.config.js', 'postcss.config.js']) {
+  for (const file of ['scripts/build.js', 'scripts/lib/deck-policy.js', 'scripts/lib/build-output.js', 'scripts/lib/project-content.js', 'scripts/lib/seo-geo.js', 'tailwind.config.js', 'postcss.config.js']) {
     write(file, fs.readFileSync(path.join(ROOT, file)));
   }
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(root, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
@@ -88,7 +88,7 @@ test('실제 빌드에서 상태별 배포·초안 개발·검색 제외를 검�
   };
   const exists = (file) => fs.existsSync(path.join(root, file));
   const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-  for (const file of ['scripts/build.js', 'scripts/lib/deck-policy.js', 'scripts/lib/build-output.js', 'scripts/lib/project-content.js', 'tailwind.config.js', 'postcss.config.js']) {
+  for (const file of ['scripts/build.js', 'scripts/lib/deck-policy.js', 'scripts/lib/build-output.js', 'scripts/lib/project-content.js', 'scripts/lib/seo-geo.js', 'tailwind.config.js', 'postcss.config.js']) {
     write(file, fs.readFileSync(path.join(ROOT, file)));
   }
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(root, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');

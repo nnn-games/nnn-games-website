@@ -477,7 +477,10 @@
     async function loadRecords() {
         if (recordsCache) return recordsCache;
         try {
-            const res = await fetch(videoSettings().source, { cache: 'no-cache' });
+            const sourcePath = window.NNNUtils && window.NNNUtils.assetPath
+                ? window.NNNUtils.assetPath(videoSettings().source)
+                : videoSettings().source;
+            const res = await fetch(sourcePath, { cache: 'no-cache' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const text = await res.text();
             const items = parseList(text);

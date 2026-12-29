@@ -34,10 +34,13 @@ module.exports = {
       },
       fontFamily: {
         sans: [
-          "Inter",
-          "Poppins",
-          "Noto Sans KR",
-          "Noto Sans JP",
+          "var(--font-sans)",
+          "Plus Jakarta Sans",
+          ...defaultTheme.fontFamily.sans,
+        ],
+        display: [
+          "var(--font-display)",
+          "Bricolage Grotesque",
           ...defaultTheme.fontFamily.sans,
         ],
       },

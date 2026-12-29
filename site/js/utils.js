@@ -16,11 +16,25 @@
     };
 
     const getCurrentLanguage = function () {
+        if (typeof document !== 'undefined' && document.documentElement) {
+            const routeLang = document.documentElement.getAttribute('data-lang-route');
+            if (routeLang === 'ko' || routeLang === 'en' || routeLang === 'ja') return routeLang;
+        }
         if (typeof localStorage !== 'undefined') {
             const stored = localStorage.getItem('language');
             if (stored) return stored;
         }
         return (typeof document !== 'undefined' && document.documentElement.lang) || 'ko';
+    };
+
+    const getAssetBase = function () {
+        return (typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('data-asset-base')) || '';
+    };
+
+    const assetPath = function (value) {
+        if (!value || typeof value !== 'string') return value || '';
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/|\.\.\/|#)/i.test(value)) return value;
+        return getAssetBase() + value;
     };
 
     const getTranslations = function () {
@@ -115,6 +129,8 @@
         STATUS_LABELS,
         LINK_TYPE_LABELS,
         getCurrentLanguage,
+        getAssetBase,
+        assetPath,
         getTranslations,
         t,
         interpolate,

@@ -16,17 +16,18 @@
 
 ## 3. 정보 구조 (현재 구현)
 - **홈(`index.html`)**
-  - Hero: Roblox 전문 스튜디오 메시지, CTA는 `projects-roblox.html`. 외부 라이브러리 없이 순수 WebGL2(`js/webgl-stage.js`)로 추상 도형 대신 **현재 포커스된 운영 게임(현재 7종)의 실제 씬을 2.5D 깊이 패럴랙스 + 소프트 블룸으로 실시간 크로스페이드**하는 시네마틱 백드롭과 `data/projects.json` 연동 **운영 게임 전체 3D 쇼케이스 캐러셀**(데스크톱, 3D 레이캐스팅 호버 포커스·중앙 카드 클릭 상세 이동·사이드 카드 클릭 전환·좌/우 드래그 스와이프·6초 자동 순환·KO/EN/JA 실시간 글래스 HUD 컨트롤)·스파크 파티클을 렌더링하며, 모바일과 WebGL 미지원 시 기존 레이아웃/CSS 배경으로 자동 폴백.
+  - Hero: Roblox 전문 스튜디오 메시지, CTA는 `projects-roblox.html`. 외부 라이브러리 없이 순수 WebGL2(`js/webgl-stage.js`)로 잡음 없는 **클린 다크 스튜디오 마이크로 도트 무대 + WebGL2 충격파 링·충돌 스파크**를 배경으로 렌더링하고, 데스크톱 히어로 **전체 풀폭 물리 공간**(`.hero-playground-layer`, 네모 틀 제거)에 `data/projects.json` 연동 **운영 게임 7종 선명한 물리 카드**(마우스 밀기·집어 던지기·탄성 충돌·충돌 스파크·클릭 시 CTA 추적과 함께 상세 이동)와 우측 하단 미니 아이콘 버튼 2개(충격파/정렬, KO/EN/JA 툴팁)를 제공. Z-index 계층 분리(`z-10` 카드 / `z-20` 텍스트·CTA·통계), 선택적 포인터 통과, 좌측 텍스트 겹침 구간 자동 디밍(`opacity: 1.0 → 0.26`), 소프트 안전지대 자기장 반발의 4중 보호로 텍스트 가독성을 유지하며, 모바일과 WebGL 미지원 시 기존 레이아웃/CSS 배경으로 자동 폴백.
   - UGC 스포트라이트(`#home-ugc-spotlight`): 기존 정적 대표 이미지를 폴백으로 유지하면서 WebGL2 3D 인터랙티브 턴테이블(5장 UGC 아트워크 드래그 360° 회전, KO/EN/JA 힌트 배지 `ugc_3d_hint`)을 제공하며, 추후 `.glb` 3D 모델 뷰어로 확장 가능.
   - 커뮤니티 포털: `data/community-groups.json`에 정의된 활성 Roblox 그룹의 아이콘/멤버 수를 히어로 WebGL 하단과 자연스럽게 이어지는 다크 글래스 브릿지 밴드(가입자 총계 필 배지·다크 글래스 카드·아이콘 링·다크 페이드 스크롤러)로 표시. `npm run update:metrics`가 `status/showOnHomepage/includeInHeroSubscriberTotal` 플래그 기준으로 `data/communities.json`을 생성/갱신하고, 프런트는 이 JSON을 우선 사용하며 실패 시 설정 JSON + Roblox 공개 API로 폴백한다. 각 링크는 Roblox share/community URL로 연결.
-  - 프로젝트 프리뷰: `projects-data.js`의 featured 목록을 `project-renderer.js`로 동적 렌더.
+  - 프로젝트 프리뷰: `projects-data.js`의 featured 목록을 `project-renderer.js`로 동적 렌더하며, 빌드 시 정적 HTML 프리렌더를 함께 주입해 JS 미실행 검색·AI 크롤러도 전체 카드·지표·링크를 읽을 수 있음.
+  - 자주 묻는 질문(`#studio-faq`): 홈 하단에 네이티브 `<details>/<summary>` 기반 KO/EN/JA 5문항 FAQ 섹션과 `FAQPage` JSON-LD를 제공해 답변 엔진(AEO)·생성형 AI(GEO) 인용 가독성을 확보.
   - NNNRPG 커뮤니티(`487193470`)를 홈 포털과 히어로 멤버 합계에 포함합니다.
 - **프로젝트 목록(`projects-roblox.html`)**: 필터/검색 UI(카테고리/상태/검색) 적용, 카드 렌더.
 - **프로젝트 상세**
   - 공통 HTML 셸과 `js/project-detail.js`, 프로젝트별 콘텐츠 설정으로 렌더합니다. 등록 페이지는 아래 프로젝트 파이프라인을 따릅니다.
   - Ducky Merge Farm [RNG], Star Reach, Hacker vs Security는 2026-09-29 아카이브하여 사이트와 사이트맵에서 제외했습니다. 원본은 `_archive/projects/2026-09-29/`에 보관합니다.
 - **문의(`contact.html`)**: 이메일, 주소, 사업자등록번호, 지도 iframe.
-- **공통 UI**: 풀블리드 다크 글래스 헤더(상단 다크 구간에서는 다크 글래스, 화이트 본문 진입 시 `.scrolled` 화이트 글래스로 자동 전환, 다크/라이트 대응 모바일 메뉴 토글 `js/main.js`), 푸터, 이미지 지연 로딩 및 스크롤 애니메이션, 공통 WebGL2 게임 씬 스테이지(`site/_partials/head-common.html`을 통해 `js/webgl-stage.js` 자동 로드 — 목록·문의 `.page-header` 전체 게임 썸네일 2행 3D 파노라마 월, 상세 `.project-header` 해당 게임 대표 씬 2.5D 시네마틱 백드롭 + 인게임 갤러리 좌/우 3D 원근 날개 프리뷰, `.project-card`/`.community-card`/`.hero-stat` 포인터 3D 틸트·스펙큘러 광택, `IntersectionObserver` 유휴 정지·`prefers-reduced-motion: reduce` 정적 1프레임·DOM 분리 시 컨텍스트 자동 해제), CTA 추적(sendBeacon 우선 → fetch 폴백, payload v/schema/cta/origin/projectId/href/text/viewport 포함). `meta[name="cta-endpoint"]`/전역 `window.CTA_CONFIG.endpoint`로 엔드포인트 오버라이드 가능, 기본 `/analytics/cta`, 스키마 버전은 `cta-schema-version` 메타 또는 전역 설정으로 덮어씀(기본 `v1`).
+- **공통 UI**: 풀블리드 다크 글래스 헤더(좌측 상단 `NNN GAMES` 워드마크는 `Bricolage Grotesque` 800/500·넓은 자간·명도 대비로 구성하며, 사이트 전체 타이포그래피는 언어별 최적화 스택 — 공통 영문·숫자 헤딩 `Bricolage Grotesque` + 본문 `Plus Jakarta Sans`, 한국어(`ko`) 한글 `unicode-range` 한정 `SUIT` 400/700, 일본어(`ja`) 온디맨드 동적 서브셋 `M PLUS 2` `400..700` — 을 적용. 상단 다크 구간에서는 다크 글래스, 화이트 본문 진입 시 `.scrolled` 화이트 글래스로 자동 전환, 다크/라이트 대응 모바일 메뉴 토글 `js/main.js`), 푸터, 이미지 지연 로딩 및 스크롤 애니메이션, 공통 WebGL2 클린 스튜디오 스테이지(`site/_partials/head-common.html`을 통해 `js/webgl-stage.js` 자동 로드 — 목록·문의 `.page-header` 클린 도트 무대 + 전체 게임 썸네일 2행 3D 파노라마 월, 상세 `.project-header` 클린 도트 무대 + 인게임 갤러리 좌/우 선명한 3D 프리뷰 날개, `.project-card`/`.community-card`/`.hero-stat` 포인터 3D 틸트·스펙큘러 광택, `IntersectionObserver` 유휴 정지·`prefers-reduced-motion: reduce` 정적 1프레임·DOM 분리 시 컨텍스트 자동 해제), CTA 추적(sendBeacon 우선 → fetch 폴백, payload v/schema/cta/origin/projectId/href/text/viewport 포함). `meta[name="cta-endpoint"]`/전역 `window.CTA_CONFIG.endpoint`로 엔드포인트 오버라이드 가능, 기본 `/analytics/cta`, 스키마 버전은 `cta-schema-version` 메타 또는 전역 설정으로 덮어씀(기본 `v1`).
 
 ## 4. 데이터 및 렌더링 구조
 - **데이터 소스**: `data/projects.json` (정적 JSON) + `js/projects-data.js` (fallback)
@@ -97,7 +98,7 @@ Enchant a Weapon도 `shared/assets/www-enchant-a-weapon/content.json`에서 카�
 - 성능: 이미지 지연 로딩, IntersectionObserver 사용.
 - 접근성/언어: `<html lang>` 업데이트, 3개 국어 번역 유지.
 - 호스팅: 정적 사이트 (CNAME 포함)로 GitHub Pages/정적 호스팅 대응.
-- SEO/OG: 모든 주요 페이지에 meta description/keywords, OG/Twitter 카드, 파비콘 적용(Roblox 키워드 중심).
+- SEO/AEO/GEO: 빌드 파이프라인(`scripts/lib/seo-geo.js`)이 홈페이지 전체 14개 페이지를 KO 루트(`/`) + EN(`/en/`) + JA(`/ja/`) 정적 라우트(총 42페이지)로 프리렌더(`<h1>`·본문·히어로 지표·커뮤니티·카드·공식 Roblox 링크 정적 주입)하고, 전 페이지에 `canonical`, `hreflang(ko/en/ja/x-default)`, `og:url`, 절대 URL `og:image`/`twitter:image`, Schema.org JSON-LD(`Organization`·`WebSite`·`ItemList`·`VideoGame`·`CollectionPage`·`ContactPage`·`BreadcrumbList`·`FAQPage`), 다국어 `sitemap.xml`(`<lastmod>`·`xhtml:link`, 43개 URL, 덱 제외), `/llms.txt`·`/llms-full.txt`를 자동 생성한다. `robots.txt`는 주요 검색·AI 크롤러를 허용하며 발표 덱은 `meta robots noindex, nofollow` 정책을 유지한다.
 
 ## 8. 향후 개선 및 로드맵
 - 개선·신규 작업 항목은 `docs/development-roadmap.md`에서 통합 관리한다.

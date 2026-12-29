@@ -119,7 +119,7 @@ const ProjectRenderer = {
         const updatedAt = U.formatUpdatedAt(metrics.updatedAt, lang);
         const updatedLabel = U.escapeHtml(U.t(lang, 'project_updated_label', 'Updated'));
         const safeUpdated = U.escapeHtml(updatedAt || '--');
-        const safeImage = U.escapeHtml(project.image || '');
+        const safeImage = U.escapeHtml(U.assetPath ? U.assetPath(project.image || '') : (project.image || ''));
         const safeId = U.escapeHtml(project.id);
         const safeDetailPage = U.escapeHtml(project.detailPage || '#');
         const platformLabel = U.escapeHtml(platformData.label);
@@ -131,7 +131,7 @@ const ProjectRenderer = {
                 <div class="project-badges">
                     ${statusBadge}
                 </div>
-                <img src="${safeImage}" alt="${title}" loading="lazy">
+                <img src="${safeImage}" alt="${title}" loading="lazy" decoding="async">
             </div>
             <div class="project-info">
                 <h3>${title}</h3>
@@ -240,7 +240,7 @@ const ProjectRenderer = {
         const categoryBadge = this.getCategoryBadge(project.category);
         const learnMore = U.escapeHtml(U.t(lang, 'learn_more', 'Learn More →'));
         const detailLink = project.showDetailLinkInProjects === false ? '' : project.detailPage;
-        const safeImage = U.escapeHtml(project.image || '');
+        const safeImage = U.escapeHtml(U.assetPath ? U.assetPath(project.image || '') : (project.image || ''));
         const safeId = U.escapeHtml(project.id);
         const safeDetailLink = U.escapeHtml(detailLink || '');
         const platformLabel = U.escapeHtml(platformData.label);
@@ -261,7 +261,7 @@ const ProjectRenderer = {
                     ${statusBadge}
                     ${categoryBadge}
                 </div>
-                <img src="${safeImage}" alt="${title}" loading="lazy">
+                <img src="${safeImage}" alt="${title}" loading="lazy" decoding="async">
             </div>
             <div class="project-info">
                 <h3>${title}</h3>
