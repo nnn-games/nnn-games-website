@@ -83,6 +83,18 @@
       "status": "active",
       "showOnHomepage": true,
       "includeInHeroSubscriberTotal": true
+    },
+    {
+      "id": "235362857",
+      "url": "https://www.roblox.com/communities/235362857/Pororo-Universe#!/about",
+      "names": {
+        "ko": "Pororo Universe",
+        "en": "Pororo Universe",
+        "ja": "Pororo Universe"
+      },
+      "status": "active",
+      "showOnHomepage": true,
+      "includeInHeroSubscriberTotal": true
     }
   ]
 }

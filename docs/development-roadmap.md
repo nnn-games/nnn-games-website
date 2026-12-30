@@ -720,3 +720,11 @@
   - **Schema.org JSON-LD 자동 주입 (AEO)**: 홈(`Organization` + `sameAs` 7개 Roblox 커뮤니티 · `WebSite` · `ItemList` · `FAQPage`), 목록(`CollectionPage` · `ItemList` · `BreadcrumbList`), 상세 11종(`VideoGame` + `interactionStatistic` 방문 수 · `BreadcrumbList`), 문의(`ContactPage` · `BreadcrumbList`) 자동 생성.
   - **AEO FAQ & GEO 인덱스** (`site/index.html`, `site/js/i18n.js`, `site/styles/tailwind.css`, `site/robots.txt`): 홈 하단에 KO/EN/JA 5문항 네이티브 `<details>/<summary>` FAQ 섹션 추가, `/llms.txt`(5.4KB) 및 `/llms-full.txt`(31.8KB) 빌드 자동 생성, `robots.txt` AI 검색·답변 크롤러 정책 명시. `site/privacy/` 원문 및 발표 덱 `noindex`/사이트맵 제외 정책 유지.
 - **검증**: `npm run check`(파일 249개·페이지 42개·sitemap 43개 URL·`check:i18n` KO/EN/JA 각 115키·`check:links` 1,545건·`check:data`·ESLint·`deck-policy.test.js` 5/5), `npm run agent:test`(4/4), `/`, `/projects-roblox.html`, `/contact.html`, `/enchanted-weapon.html` `agent:smoke` 36조합(실패·경고 0건) 통과. Playwright로 `/`, `/en/`, `/ja/`, `/en/projects-roblox.html`, `/ja/contact.html`, `/en/enchanted-weapon.html`, `/ja/tower-flood-race.html`, `/en/fruit-battles.html`, `/en/nnn-ugc.html`의 로컬 4xx 0건·깨진 이미지 0건·JSON-LD·`canonical`·`/llms.txt`·`/llms-full.txt` HTTP 200 확인 및 FAQ·상세·320px PNG 직접 검수. 증거: `exports/agent/2026-12-29T16-51-25-005Z-28151/report.json`, `exports/agent/seo-geo-verify/`.
+
+
+### 2026-12-30 — 신규 Roblox 커뮤니티 추가 (`Pororo Universe`)
+
+- `shared/data/community-groups.json`: `Pororo Universe`(`235362857`, `https://www.roblox.com/communities/235362857/Pororo-Universe#!/about`)를 활성(`active`), 홈 노출(`showOnHomepage: true`), 히어로 구독자 합계 포함(`includeInHeroSubscriberTotal: true`)으로 등록(총 8개 커뮤니티).
+- `scripts/update-metrics.js`: Roblox Groups API 속도 제한(429) 대응을 위해 그룹 정보 조회를 순차 간격·재시도로 변경하고, 신규·오래된 항목 우선 조회 및 조회 실패 시 이전 정상 지표 폴백을 추가. `npm run update:metrics`로 `Pororo Universe`(475명·아이콘) 포함 8개 그룹과 히어로 구독자 합계(`231,832`명)를 `shared/data/communities.json`에 반영.
+- `site/index.html`, `site/js/i18n.js`, `docs/site/prd.md`: 홈 FAQ(`faq_a4`, KO/EN/JA)와 PRD에 `Pororo Universe` 커뮤니티를 반영. 빌드 산출물(`dist/index.html`, `dist/en/`, `dist/ja/`, `dist/llms.txt`, `dist/llms-full.txt`, `Organization.sameAs`)에 자동 반영.
+- **검증**: `npm run check`(빌드 249개 파일·i18n KO/EN/JA 115키·링크 1,545건·data 8개 그룹/231,832명·ESLint·deck-policy 5/5) 및 `npm run agent:smoke -- --pages /` KO/EN/JA × 1280·390·320px 9조합 통과(실패·경고 0건), 스크린샷 직접 확인. 증거: `exports/agent/2026-12-29T17-55-42-395Z-75135/report.json`.

@@ -190,7 +190,8 @@ async function main() {
 
   // 커뮤니티 지표 업데이트 (아이콘 + 멤버수)
   try {
-    const communityPayload = await updateCommunities(communityConfig, now);
+    const previousCommunities = fs.existsSync(COMMUNITY_PATH) ? readJson(COMMUNITY_PATH) : null;
+    const communityPayload = await updateCommunities(communityConfig, now, previousCommunities);
     fs.writeFileSync(COMMUNITY_PATH, JSON.stringify(communityPayload, null, 2) + '\n', 'utf-8');
     console.log(`Updated community metrics for ${communityPayload.groups.length} groups at ${now}`);
   } catch (err) {
@@ -198,19 +199,41 @@ async function main() {
   }
 }
 
-async function updateCommunities(groupsConfig, nowIso) {
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function updateCommunities(groupsConfig, nowIso, previousCommunities) {
   const ids = groupsConfig.map((g) => g.id);
+  const previousById = new Map(
+    ((previousCommunities && Array.isArray(previousCommunities.groups)) ? previousCommunities.groups : [])
+      .map((g) => [String(g.id), g])
+  );
+  // 신규 그룹(memberCount 없음)과 오래된 그룹을 먼저 조회해 API 속도 제한 시에도 순환 갱신되도록 한다.
+  const orderedFetchIds = [...ids].sort((a, b) => {
+    const prevA = previousById.get(a);
+    const prevB = previousById.get(b);
+    const hasA = prevA && typeof prevA.memberCount === 'number' ? 1 : 0;
+    const hasB = prevB && typeof prevB.memberCount === 'number' ? 1 : 0;
+    if (hasA !== hasB) return hasA - hasB;
+    const timeA = prevA && prevA.updatedAt ? Date.parse(prevA.updatedAt) : 0;
+    const timeB = prevB && prevB.updatedAt ? Date.parse(prevB.updatedAt) : 0;
+    return (Number.isNaN(timeA) ? 0 : timeA) - (Number.isNaN(timeB) ? 0 : timeB);
+  });
 
   const [infos, icons] = await Promise.all([
-    fetchGroupInfos(ids),
+    fetchGroupInfos(orderedFetchIds),
     fetchGroupIcons(ids).catch(() => new Map()) // 아이콘 실패 시 null로 처리
   ]);
 
   let totalMembers = 0;
   const groups = groupsConfig.map((cfg) => {
     const info = infos.get(cfg.id) || {};
-    const memberCount = typeof info.memberCount === 'number' ? info.memberCount : null;
-    const name = info.name || getCommunityNameFallback(cfg);
+    const prev = previousById.get(cfg.id) || {};
+    const memberCount = typeof info.memberCount === 'number'
+      ? info.memberCount
+      : (typeof prev.memberCount === 'number' ? prev.memberCount : null);
+    const name = info.name || prev.name || getCommunityNameFallback(cfg);
     if (typeof memberCount === 'number' && shouldIncludeCommunityInHeroTotal(cfg)) {
       totalMembers += memberCount;
     }
@@ -226,8 +249,8 @@ async function updateCommunities(groupsConfig, nowIso) {
         ? cfg.includeInHeroSubscriberTotal
         : true,
       memberCount,
-      icon: icons.get(cfg.id) || null,
-      updatedAt: nowIso
+      icon: icons.get(cfg.id) || prev.icon || null,
+      updatedAt: typeof info.memberCount === 'number' ? nowIso : (prev.updatedAt || nowIso)
     };
   });
 
@@ -242,18 +265,39 @@ async function updateCommunities(groupsConfig, nowIso) {
   };
 }
 
+async function fetchGroupInfoWithRetry(id, maxAttempts = 4) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const res = await fetch(`${GROUP_API_BASE}/${id}`, { headers: { accept: 'application/json' } });
+      if (res.ok) return await res.json();
+      if (res.status === 429 && attempt < maxAttempts) {
+        const retryAfter = Number(res.headers.get('retry-after'));
+        const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
+          ? retryAfter * 1000
+          : 1500 * attempt;
+        await sleep(delayMs);
+        continue;
+      }
+      return null;
+    } catch {
+      if (attempt < maxAttempts) {
+        await sleep(1000 * attempt);
+        continue;
+      }
+      return null;
+    }
+  }
+  return null;
+}
+
 async function fetchGroupInfos(ids) {
-  const results = await Promise.all(
-    ids.map((id) =>
-      fetch(`${GROUP_API_BASE}/${id}`, { headers: { accept: 'application/json' } })
-        .then((res) => (res.ok ? res.json() : null))
-        .catch(() => null)
-    )
-  );
   const map = new Map();
-  results.forEach((info) => {
+  for (let i = 0; i < ids.length; i += 1) {
+    const id = ids[i];
+    if (i > 0) await sleep(350);
+    const info = await fetchGroupInfoWithRetry(id);
     if (info && info.id) map.set(String(info.id), info);
-  });
+  }
   return map;
 }
 

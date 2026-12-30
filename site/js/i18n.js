@@ -129,7 +129,7 @@ const translations = {
         faq_q3: "브랜드 협업이나 Roblox 게임·UGC 공동 제작도 가능한가요?",
         faq_a3: "네. 브랜드 체험형 Roblox 월드 구축, 무료/한정판 UGC 아바타 아이템 캠페인, IP 연계 미니게임 및 라이브옵스 운영까지 기획·제작·운영 전 과정을 협업할 수 있습니다.",
         faq_q4: "NNN GAMES의 게임과 커뮤니티는 어디서 체험할 수 있나요?",
-        faq_a4: "프로젝트 목록과 각 상세 페이지의 공식 Roblox 링크를 통해 바로 플레이할 수 있으며, NNN UGC·NNN PLAY·BlockyUGC·Tomato Lab·NNN Weapon Master·NNN FUN·NNNRPG 공식 Roblox 커뮤니티에서 업데이트와 이벤트를 확인할 수 있습니다.",
+        faq_a4: "프로젝트 목록과 각 상세 페이지의 공식 Roblox 링크를 통해 바로 플레이할 수 있으며, NNN UGC·NNN PLAY·BlockyUGC·Tomato Lab·NNN Weapon Master·NNN FUN·NNNRPG·Pororo Universe 공식 Roblox 커뮤니티에서 업데이트와 이벤트를 확인할 수 있습니다.",
         faq_q5: "비즈니스 및 협업 문의는 어떻게 진행하나요?",
         faq_a5: "문의 페이지(contact.html) 또는 공식 이메일 developer@triplengames.com으로 프로젝트 개요·일정·협업 형태를 보내주시면 담당 팀이 빠르게 회신합니다.",
 
@@ -260,7 +260,7 @@ const translations = {
         faq_q3: "Can brands partner with NNN GAMES for Roblox games or UGC campaigns?",
         faq_a3: "Yes. We collaborate end-to-end on branded Roblox experiences, free or limited UGC avatar campaigns, IP tie-in games, monetization architecture, and ongoing live operations.",
         faq_q4: "Where can players try NNN GAMES titles and join official communities?",
-        faq_a4: "Every live title links directly to its official Roblox experience page from our portfolio, and players can join our official Roblox communities including NNN UGC, NNN PLAY, BlockyUGC, Tomato Lab, NNN Weapon Master, NNN FUN, and NNNRPG.",
+        faq_a4: "Every live title links directly to its official Roblox experience page from our portfolio, and players can join our official Roblox communities including NNN UGC, NNN PLAY, BlockyUGC, Tomato Lab, NNN Weapon Master, NNN FUN, NNNRPG, and Pororo Universe.",
         faq_q5: "How can I reach NNN GAMES for business or partnership inquiries?",
         faq_a5: "Send your project overview, timeline, and collaboration goals to developer@triplengames.com or visit our Contact page (contact.html).",
 
@@ -390,7 +390,7 @@ const translations = {
         faq_q3: "ブランド協業やRobloxゲーム・UGCの共同制作は可能ですか？",
         faq_a3: "はい。ブランド体験型Robloxワールドの構築、無料・限定UGCアバターキャンペーン、IP連携ゲーム、収益化設計からライブ運営まで一貫して協業できます。",
         faq_q4: "NNN GAMESのゲームや公式コミュニティはどこで体験できますか？",
-        faq_a4: "プロジェクト一覧および各詳細ページの公式Robloxリンクからすぐプレイでき、NNN UGC・NNN PLAY・BlockyUGC・Tomato Lab・NNN Weapon Master・NNN FUN・NNNRPGの各公式コミュニティで最新情報を確認できます。",
+        faq_a4: "プロジェクト一覧および各詳細ページの公式Robloxリンクからすぐプレイでき、NNN UGC・NNN PLAY・BlockyUGC・Tomato Lab・NNN Weapon Master・NNN FUN・NNNRPG・Pororo Universeの各公式コミュニティで最新情報を確認できます。",
         faq_q5: "ビジネスや協業のお問い合わせ方法は？",
         faq_a5: "お問い合わせページ（contact.html）または公式メール developer@triplengames.com 宛に、企画概要・スケジュール・協業内容をご連絡ください。",
 

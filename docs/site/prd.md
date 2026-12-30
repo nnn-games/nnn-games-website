@@ -21,7 +21,7 @@
   - 커뮤니티 포털: `data/community-groups.json`에 정의된 활성 Roblox 그룹의 아이콘/멤버 수를 히어로 WebGL 하단과 자연스럽게 이어지는 다크 글래스 브릿지 밴드(가입자 총계 필 배지·다크 글래스 카드·아이콘 링·다크 페이드 스크롤러)로 표시. `npm run update:metrics`가 `status/showOnHomepage/includeInHeroSubscriberTotal` 플래그 기준으로 `data/communities.json`을 생성/갱신하고, 프런트는 이 JSON을 우선 사용하며 실패 시 설정 JSON + Roblox 공개 API로 폴백한다. 각 링크는 Roblox share/community URL로 연결.
   - 프로젝트 프리뷰: `projects-data.js`의 featured 목록을 `project-renderer.js`로 동적 렌더하며, 빌드 시 정적 HTML 프리렌더를 함께 주입해 JS 미실행 검색·AI 크롤러도 전체 카드·지표·링크를 읽을 수 있음.
   - 자주 묻는 질문(`#studio-faq`): 홈 하단에 네이티브 `<details>/<summary>` 기반 KO/EN/JA 5문항 FAQ 섹션과 `FAQPage` JSON-LD를 제공해 답변 엔진(AEO)·생성형 AI(GEO) 인용 가독성을 확보.
-  - NNNRPG 커뮤니티(`487193470`)를 홈 포털과 히어로 멤버 합계에 포함합니다.
+  - NNNRPG(`487193470`), Pororo Universe(`235362857`) 등 활성 Roblox 커뮤니티를 홈 포털과 히어로 멤버 합계에 포함합니다.
 - **프로젝트 목록(`projects-roblox.html`)**: 필터/검색 UI(카테고리/상태/검색) 적용, 카드 렌더.
 - **프로젝트 상세**
   - 공통 HTML 셸과 `js/project-detail.js`, 프로젝트별 콘텐츠 설정으로 렌더합니다. 등록 페이지는 아래 프로젝트 파이프라인을 따릅니다.
