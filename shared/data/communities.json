@@ -12,9 +12,9 @@
       "status": "active",
       "showOnHomepage": true,
       "includeInHeroSubscriberTotal": true,
-      "memberCount": 88878,
+      "memberCount": 88879,
       "icon": "https://tr.rbxcdn.com/180DAY-5c2570efb659dadb1f3e725c2d462e95/150/150/Image/Png/noFilter",
-      "updatedAt": "2026-12-30T10:13:12.977Z"
+      "updatedAt": "2026-12-31T10:06:11.901Z"
     },
     {
       "id": "937186626",
@@ -30,7 +30,7 @@
       "includeInHeroSubscriberTotal": true,
       "memberCount": 7,
       "icon": "https://tr.rbxcdn.com/180DAY-4dba4c420424c25e2e25c6078a938244/150/150/Image/Png/noFilter",
-      "updatedAt": "2026-12-30T10:13:12.977Z"
+      "updatedAt": "2026-12-31T10:06:11.901Z"
     },
     {
       "id": "34453707",
@@ -44,9 +44,9 @@
       "status": "active",
       "showOnHomepage": true,
       "includeInHeroSubscriberTotal": true,
-      "memberCount": 105393,
+      "memberCount": 105597,
       "icon": "https://tr.rbxcdn.com/180DAY-ad505ccb7ae1b3c6c443a77a589249a5/150/150/Image/Png/noFilter",
-      "updatedAt": "2026-12-30T10:13:12.977Z"
+      "updatedAt": "2026-12-31T10:06:11.901Z"
     },
     {
       "id": "916094546",
@@ -60,9 +60,9 @@
       "status": "active",
       "showOnHomepage": true,
       "includeInHeroSubscriberTotal": true,
-      "memberCount": 334,
+      "memberCount": 339,
       "icon": "https://tr.rbxcdn.com/180DAY-6a844c82dced8877104fa770db79c050/150/150/Image/Png/noFilter",
-      "updatedAt": "2026-12-30T10:13:12.977Z"
+      "updatedAt": "2026-12-31T10:06:11.901Z"
     },
     {
       "id": "844932134",
@@ -76,9 +76,9 @@
       "status": "active",
       "showOnHomepage": true,
       "includeInHeroSubscriberTotal": true,
-      "memberCount": 3663,
+      "memberCount": 3661,
       "icon": "https://tr.rbxcdn.com/180DAY-6ed8072f9b3b6c1ea9174b1e74b5f63d/150/150/Image/Png/noFilter",
-      "updatedAt": "2026-12-30T10:13:12.977Z"
+      "updatedAt": "2026-12-31T10:06:11.901Z"
     },
     {
       "id": "35735121",
@@ -92,9 +92,9 @@
       "status": "active",
       "showOnHomepage": true,
       "includeInHeroSubscriberTotal": true,
-      "memberCount": 33253,
+      "memberCount": 33304,
       "icon": "https://tr.rbxcdn.com/180DAY-d9403ebae949a84200da917a4c9dfcbc/150/150/Image/Png/noFilter",
-      "updatedAt": "2026-12-30T10:13:12.977Z"
+      "updatedAt": "2026-12-31T10:06:11.901Z"
     },
     {
       "id": "487193470",
@@ -124,13 +124,13 @@
       "status": "active",
       "showOnHomepage": true,
       "includeInHeroSubscriberTotal": true,
-      "memberCount": 475,
+      "memberCount": 522,
       "icon": "https://tr.rbxcdn.com/180DAY-10acd16a51d7409ddf9dd365551b1568/150/150/Image/Png/noFilter",
-      "updatedAt": "2026-12-29T17:55:06.663Z"
+      "updatedAt": "2026-12-31T10:06:11.901Z"
     }
   ],
   "totals": {
-    "heroSubscriberCount": 232006,
+    "heroSubscriberCount": 232312,
     "homepageGroupIds": [
       "294985728",
       "937186626",
@@ -142,6 +142,6 @@
       "235362857"
     ]
   },
-  "totalMembers": 232006,
-  "updatedAt": "2026-12-30T10:13:12.977Z"
+  "totalMembers": 232312,
+  "updatedAt": "2026-12-31T10:06:11.901Z"
 }
